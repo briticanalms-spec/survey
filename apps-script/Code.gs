@@ -1,4 +1,7 @@
 /**
+ * @OnlyCurrentDoc
+ * (Limits this script to the one sheet it is attached to: it gets no access to the rest of your Google Drive.)
+ *
  * Briticana Internship Pulse: Google Sheets backend.
  * Paste into Extensions → Apps Script of your Google Sheet, then Deploy → New deployment → Web app
  * (Execute as: Me, Who has access: Anyone). Copy the /exec URL into CONFIG.SCRIPT_URL in index.html.
