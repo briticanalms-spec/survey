@@ -313,11 +313,11 @@
         <div class="trust"><span>2 minutes</span><span>Just tap your answers</span><span>See your profile at the end</span></div>
       </div>
       <div class="panel">
-        <h4>Students who've answered so far</h4>
+        <h4 id="panelH">Students who've answered so far</h4>
         <div class="stats">
-          <div class="stat"><b id="w-total">–</b><span>Students</span></div>
-          <div class="stat"><b id="w-countries">–</b><span>Countries</span></div>
-          <div class="stat"><b id="w-unis">–</b><span>Universities</span></div>
+          <div class="stat"><b id="w-total">–</b><span id="l-total">Students</span></div>
+          <div class="stat"><b id="w-countries">–</b><span id="l-countries">Countries</span></div>
+          <div class="stat"><b id="w-unis">–</b><span id="l-unis">Universities</span></div>
         </div>
         <div class="topflags"><div class="stack" id="flagStack"></div><span id="flagTxt"></span></div>
         <div class="preview">
@@ -334,11 +334,11 @@
       <div class="marquee" style="--dur:55s"><div class="track" id="coTrack"></div></div>
     </div>
     <div class="band">
-      <div class="band-h"><h3>Students from these universities</h3><span id="uniCountTxt"></span></div>
+      <div class="band-h"><h3 id="uniBandH">Students from these universities</h3><span id="uniCountTxt"></span></div>
       <div class="marquee rev" style="--dur:65s"><div class="track" id="uniTrack"></div></div>
     </div>
     <div class="band">
-      <div class="band-h"><h3>Countries taking part</h3><span id="ctryCountTxt"></span></div>
+      <div class="band-h"><h3 id="ctryBandH">Countries taking part</h3><span id="ctryCountTxt"></span></div>
       <div class="marquee" style="--dur:45s"><div class="track" id="ctryTrack"></div></div>
     </div>
 
@@ -471,6 +471,9 @@ const CONFIG = {
   // Otherwise: website domain for each university (emblem is loaded from the university's own site icon).
   // Students who give a college email also teach the system their university's domain automatically.
   // Focus countries: UK, Ireland, Germany, Finland, Sweden
+  // Until this many real responses are in, the landing page shows launch facts instead of small live counts.
+  SHOW_COUNTS_FROM: 100,
+  FOCUS_COUNTRIES: ['GB','IE','DE','FI','SE'],
   UNI_DOMAINS: {
     // United Kingdom
     'University of Manchester':'manchester.ac.uk','University College London':'ucl.ac.uk','King\'s College London':'kcl.ac.uk',
@@ -730,9 +733,27 @@ function renderCompanies(){
   $('#coCount').innerHTML = `<b>${CONFIG.COMPANIES.length}</b> employers`;
 }
 const inScope = ([cc]) => CODES.includes(cc);
+// Launch mode: real but small numbers look empty, so show true facts about the survey instead.
+function renderLaunch(s){
+  $('#liveTxt').textContent = 'Just launched';
+  $('#panelH').textContent = 'Internship Pulse 2026 is now open';
+  [['#w-total','2','Minutes to answer'],['#w-countries','10','Tap-only questions'],['#w-unis','Free','Profile at the end']]
+    .forEach(([id,v,l])=>{ $(id).textContent = v; $(id).nextElementSibling.textContent = l; });
+  const focus = CONFIG.FOCUS_COUNTRIES;
+  $('#flagStack').innerHTML = focus.map(flagImg).join('');
+  $('#flagTxt').textContent = 'Be one of the first from your university';
+  $('#uniBandH').textContent = 'Open to students at universities like these';
+  const unis = Object.keys(CONFIG.UNI_DOMAINS);
+  fillTrack($('#uniTrack'), unis.map(u=>`<div class="uni gray">${emblem(u)}<div><b>${esc(u)}</b></div></div>`));
+  $('#uniCountTxt').textContent = '';
+  $('#ctryBandH').textContent = 'Open to students in';
+  fillTrack($('#ctryTrack'), focus.map(cc=>`<div class="ctry">${flagImg(cc)}<div><b>${cname(cc)}</b></div></div>`));
+  $('#ctryCountTxt').textContent = '';
+}
 function renderLanding(s){
   STATS = s;
   Object.assign(uniDomains, s.uniDomains || {});
+  if (!isDemo && s.total < CONFIG.SHOW_COUNTS_FROM) return renderLaunch(s);
   const ctry = Object.entries(s.byCountry).filter(inScope).sort((a,b)=>b[1]-a[1]);
   countUp($('#w-total'), s.total);
   countUp($('#w-countries'), ctry.length);
