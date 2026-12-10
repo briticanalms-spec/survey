@@ -450,8 +450,8 @@
    ===================================================================== */
 const CONFIG = {
   // Paste the Web App URL from Google Apps Script (Deploy → Web app). Leave empty for demo mode.
-  SCRIPT_URL: '',
-  PRIVACY_URL: '#',          // your privacy notice link
+  SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbx4uaCLIromGc8nTlsvphlFV4PA3sBIp06JhZRmTgr0D__sFtd82j5mrtHj2fmnsAcqkw/exec',
+  PRIVACY_URL: 'privacy.html',          // your privacy notice link
 
   // Hiring companies strip. To show a real logo, put the file in assets/companies/ and set logo: 'assets/companies/kainos.png'
   COMPANIES: [
@@ -737,7 +737,7 @@ function renderLanding(s){
   countUp($('#w-total'), s.total);
   countUp($('#w-countries'), ctry.length);
   countUp($('#w-unis'), s.uniCount);
-  $('#liveTxt').textContent = `${s.total.toLocaleString()} students`;
+  $('#liveTxt').textContent = `${s.total.toLocaleString()} student${s.total===1?"":"s"}`;
   $('#flagStack').innerHTML = ctry.slice(0,6).map(([cc])=>flagImg(cc)).join('');
   $('#flagTxt').textContent = ctry.length ? `Most active: ${ctry.slice(0,3).map(([c])=>cname(c)).join(', ')}` : '';
   fillTrack($('#ctryTrack'), ctry.map(([cc,n])=>`<div class="ctry">${flagImg(cc)}<div><b>${cname(cc)}</b><small><strong>${n.toLocaleString()}</strong> students</small></div></div>`));
