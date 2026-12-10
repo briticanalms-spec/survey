@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Briticana · Student Internship Survey</title>
+<link rel="icon" href="assets/briticana-logo.png">
+<meta name="description" content="A 2-minute student survey on internships. Tap through 10 questions, compare with your university and get a free internship profile.">
+<meta property="og:title" content="Student Internship Survey 2026: 2 minutes, and get your free internship profile">
+<meta property="og:description" content="10 tap-only questions, real insights, and live results from students across the UK, EU and US.">
+<meta property="og:image" content="assets/briticana-logo.png">
+<style>
+  :root{
+    --navy:#0b1f47; --navy-2:#16316a; --navy-3:#24468c; --navy-soft:#eaf0f8;
+    --orange:#d9702a; --orange-2:#ef8a3f; --orange-soft:#fdf1e7;
+    --ink:#0f1d3d; --muted:#5f6b80; --line:#e5e2da; --bg:#f6f4ef; --card:#fff; --red:#c4413d; --green:#169a72;
+    --r:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  html,body{min-height:100%}
+  body{font-family:"Segoe UI",ui-sans-serif,system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.45;overflow-x:hidden}
+  button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+  a{color:inherit}
+  .wrap{max-width:580px;margin:0 auto;padding:18px 16px 40px}
+  .wrap.wide{max-width:1140px}
+
+  /* header */
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:10px}
+  .brand{display:flex;align-items:center;gap:9px;text-decoration:none;background:#fff;border-radius:14px;padding:7px 14px 7px 8px;box-shadow:0 4px 18px -10px rgba(11,31,71,.35)}
+  .brand img{width:34px;height:34px;object-fit:contain}
+  .brand b{font-family:Georgia,"Times New Roman",serif;font-size:18px;letter-spacing:.12em;color:var(--navy)}
+  .live{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);background:var(--card);border:1px solid var(--line);padding:6px 11px;border-radius:999px;white-space:nowrap}
+  .dot{width:8px;height:8px;border-radius:50%;background:#22b46b;animation:pulse 1.8s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,180,107,.55)}70%{box-shadow:0 0 0 8px rgba(34,180,107,0)}100%{box-shadow:0 0 0 0 rgba(34,180,107,0)}}
+  .demo{background:#fff6df;border:1px solid #f1dc9f;color:#7a5a00;font-size:12px;padding:8px 12px;border-radius:10px;margin-bottom:14px}
+
+  .screen{display:none;animation:in .4s ease}
+  .screen.on{display:block}
+  @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  /* ---------- landing ---------- */
+  .hero{position:relative;overflow:hidden;border-radius:28px;color:#fff;padding:48px 44px;
+    background:radial-gradient(900px 420px at 85% -10%,rgba(36,70,140,.9),transparent 60%),linear-gradient(135deg,#0b1f47 0%,#112a5c 100%);
+    display:grid;grid-template-columns:1.2fr .95fr;gap:40px;align-items:center}
+  .hero > *{position:relative;z-index:1}
+  .kicker{font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--orange-2);margin-bottom:16px}
+  h1{font-size:54px;line-height:1.02;letter-spacing:-.03em;font-weight:900;margin-bottom:16px}
+  h1 em{font-style:normal;color:var(--orange)}
+  .hero .lead{color:rgba(255,255,255,.78);font-size:18px;max-width:520px;margin-bottom:28px}
+  .cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;background:var(--orange);color:#fff;font-weight:700;font-size:17px;
+    padding:17px 26px;border-radius:14px;box-shadow:0 10px 30px -12px rgba(217,112,42,.8);transition:transform .12s,background .2s}
+  .cta:hover{background:var(--orange-2);transform:translateY(-1px)}
+  .cta:active{transform:scale(.98)}
+  .cta[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+  .hero .cta{width:auto}
+  .cta .arr{transition:transform .2s}.cta:hover .arr{transform:translateX(4px)}
+  .gift{background:rgba(255,255,255,.08);border:1px dashed rgba(255,255,255,.25);border-radius:14px;padding:12px 14px;font-size:14.5px;color:rgba(255,255,255,.88);max-width:520px;margin:-10px 0 24px}
+  .gift b{color:var(--orange-2)}
+  .trust{display:flex;gap:16px;margin-top:18px;font-size:13px;color:rgba(255,255,255,.72);flex-wrap:wrap}
+  .trust span::before{content:"✓ ";color:var(--orange-2);font-weight:700}
+
+  .panel{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:20px}
+  .panel h4{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:12px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .stat{background:rgba(255,255,255,.06);border-radius:14px;padding:14px 8px;text-align:center}
+  .stat b{display:block;font-size:26px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .stat span{font-size:10.5px;color:rgba(255,255,255,.65);text-transform:uppercase;letter-spacing:.08em}
+  .topflags{display:flex;margin:14px 0 16px;align-items:center;gap:10px;font-size:13px;color:rgba(255,255,255,.75)}
+  .stack{display:flex}
+  .stack img{width:30px;height:21px;border-radius:5px;object-fit:cover;border:2px solid #16316a;margin-left:-7px;background:#fff}
+  .stack img:first-child{margin-left:0}
+  .preview{background:#fff;color:var(--ink);border-radius:16px;padding:16px}
+  .preview .lbl{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between}
+  .preview .who{display:flex;align-items:center;gap:12px;margin:10px 0 12px}
+  .preview .ico{width:44px;height:44px;border-radius:12px;background:var(--orange-soft);display:grid;place-items:center;font-size:22px}
+  .preview .who b{font-size:17px;display:block}
+  .preview .who small{color:var(--muted);font-size:12.5px}
+  .meter{height:8px;border-radius:9px;background:var(--navy-soft);overflow:hidden}
+  .meter i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--navy-3),var(--orange));width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+  .preview .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .tagp{font-size:12px;background:var(--navy-soft);color:var(--navy);padding:4px 9px;border-radius:999px;font-weight:600}
+
+  .why{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+  .why div{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px}
+  .why .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;margin-bottom:14px}
+  .why h3{font-size:18px;margin-bottom:4px;letter-spacing:-.01em}
+  .why p{font-size:14.5px;color:var(--muted)}
+
+  /* marquees */
+  .band{margin-top:36px}
+  .band-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px;padding:0 4px}
+  .band-h h3{font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--orange);font-weight:700}
+  .band-h span{font-size:13px;color:var(--muted)}
+  .band-h span b{color:var(--navy)}
+  .marquee{position:relative;overflow:hidden;
+    mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+  .track{display:flex;width:max-content;gap:14px;animation:scroll var(--dur,40s) linear infinite}
+  .marquee.rev .track{animation-direction:reverse}
+  .marquee:hover .track{animation-play-state:paused}
+  @keyframes scroll{to{transform:translateX(calc(-50% - 7px))}}
+  .gray{filter:grayscale(1);opacity:.8;transition:filter .3s,opacity .3s,transform .3s}
+  .gray:hover{filter:none;opacity:1;transform:translateY(-2px)}
+
+  .co{flex:none;display:flex;align-items:center;gap:10px;height:70px;padding:0 26px;background:var(--card);border:1px solid var(--line);border-radius:16px;color:#7d8699}
+  .co:hover{color:var(--navy)}
+  .co img.logo{height:34px;max-width:150px;object-fit:contain}
+  .co .wm{font-size:20px;white-space:nowrap;line-height:1}
+  .co .wm.s1{font-family:Georgia,serif;font-weight:700}
+  .co .wm.s2{font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:17px}
+  .co .wm.s3{font-weight:300;font-size:22px}
+  .co .wm.s4{font-weight:900;letter-spacing:-.03em;font-style:italic}
+  .co .cc{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;letter-spacing:.06em}
+  .co .cc img{width:18px;height:12px;border-radius:2px;object-fit:cover}
+
+  .uni{flex:none;display:flex;align-items:center;gap:12px;padding:10px 20px 10px 10px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+  .emb{width:48px;height:48px;flex:none;border-radius:12px;background:#fff;display:grid;place-items:center;overflow:hidden;border:1px solid var(--line)}
+  .emb img{width:36px;height:36px;object-fit:contain}
+  .emb.crest{border:0;color:#fff;font-family:Georgia,serif;font-weight:700;font-size:14px;width:40px;height:46px;border-radius:0;
+    background:linear-gradient(180deg,var(--navy-2),var(--navy));clip-path:polygon(50% 0,100% 12%,100% 62%,50% 100%,0 62%,0 12%);box-shadow:inset 0 -4px 0 var(--orange)}
+  .uni b{display:block;font-size:14px;white-space:nowrap}
+  .uni small{font-size:12px;color:var(--muted)}
+
+  .ctry{flex:none;display:flex;align-items:center;gap:12px;padding:10px 20px 10px 12px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+  .ctry img{width:40px;height:28px;border-radius:6px;object-fit:cover;box-shadow:0 0 0 1px var(--line)}
+  .ctry b{font-size:14px;white-space:nowrap}
+  .ctry small{display:block;font-size:12px;color:var(--muted)}
+  .ctry small strong{color:var(--orange)}
+
+  .closer{margin-top:40px;display:flex;align-items:center;justify-content:space-between;gap:20px;border-radius:24px;padding:30px 34px;color:#fff;
+    background:linear-gradient(135deg,#0b1f47,#16316a)}
+  .closer h3{font-size:30px;letter-spacing:-.02em;font-weight:900;line-height:1.1}
+  .closer h3 em{font-style:normal;color:var(--orange)}
+  .closer p{color:rgba(255,255,255,.75);font-size:14.5px;margin-top:6px}
+  .closer .cta{width:auto;white-space:nowrap}
+  .foot{text-align:center;font-size:12px;color:var(--muted);margin-top:22px}
+  .foot a{color:var(--navy)}
+
+  /* ---------- cards / survey ---------- */
+  .qcard{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px 20px 24px;box-shadow:0 20px 50px -30px rgba(11,31,71,.35)}
+  .topbar{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+  .back{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;font-size:18px;flex:none}
+  .bar{flex:1;height:6px;background:var(--navy-soft);border-radius:9px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--navy-3),var(--orange));border-radius:9px;transition:width .4s ease}
+  .count{font-size:12px;color:var(--muted);min-width:42px;text-align:right;font-variant-numeric:tabular-nums}
+  .section{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--orange);margin-bottom:8px}
+  .qtitle{font-size:24px;line-height:1.22;letter-spacing:-.015em;margin-bottom:6px;font-weight:800}
+  .qsub{color:var(--muted);font-size:14px;margin-bottom:18px}
+  .qtitle + .qsub[hidden] + .opts{margin-top:18px}
+  .opts{display:grid;gap:10px}
+  .opt{display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;font-size:16px;transition:border-color .15s,background .15s,transform .08s,box-shadow .15s}
+  .opt:hover{border-color:#b8c4dc;box-shadow:0 6px 18px -12px rgba(11,31,71,.4)}
+  .opt:active{transform:scale(.99)}
+  .opt .k{flex:none;width:26px;height:26px;border-radius:8px;border:1.5px solid var(--line);display:grid;place-items:center;font-size:12px;color:var(--muted);font-weight:700}
+  .opt .em{font-size:20px;width:26px;text-align:center;flex:none}
+  .opt.sel{border-color:var(--navy);background:var(--navy-soft)}
+  .opt.sel .k{background:var(--orange);border-color:var(--orange);color:#fff}
+  .opt.multi .k{border-radius:7px}
+  .opt.dim{opacity:.45}
+  .next{margin-top:18px}
+  .hint{font-size:12px;color:var(--muted);text-align:center;margin-top:12px}
+
+  /* insight beside the question */
+  .wrap.mid{max-width:1040px}
+  .qlayout{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;align-items:stretch}
+  .qins{border-radius:26px;color:#fff;padding:44px 40px;display:flex;flex-direction:column;justify-content:center;
+    background:radial-gradient(520px 320px at 100% 0%,rgba(217,112,42,.38),transparent 65%),linear-gradient(160deg,#0b1f47,#16316a)}
+  .qins .tag{align-self:flex-start;display:inline-flex;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;
+    background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);padding:6px 12px;border-radius:999px;margin-bottom:26px}
+  .qins .qm{font-family:Georgia,serif;font-size:96px;line-height:.55;color:var(--orange);height:44px}
+  .qins blockquote{font-size:36px;line-height:1.18;font-weight:800;letter-spacing:-.02em}
+  .qins blockquote em{font-style:normal;color:var(--orange-2)}
+  .qins .src{font-size:14px;color:rgba(255,255,255,.6);margin-top:14px}
+  .qins .body{font-size:17px;line-height:1.55;color:rgba(255,255,255,.85);margin-top:24px;padding-top:22px;border-top:1px solid rgba(255,255,255,.16)}
+  .qins .stat-big{font-size:84px;font-weight:900;letter-spacing:-.04em;color:var(--orange-2);line-height:1;margin-bottom:8px}
+  .qins.fade, .qnote.fade{animation:in .45s ease}
+  .qnote{display:flex;gap:10px;align-items:flex-start;margin-top:16px;background:var(--orange-soft);border-radius:14px;padding:12px 14px;font-size:14.5px;line-height:1.45;color:#5a3a1c}
+  .qnote:empty{display:none}
+  .qnote::before{content:"💡";flex:none}
+  @media (max-width:880px){
+    .qlayout{grid-template-columns:1fr;gap:12px}
+    .qins{order:-1;padding:24px 22px;border-radius:22px}
+    .qins .qm{font-size:64px;height:30px}
+    .qins .tag{margin-bottom:16px}
+    .qins blockquote{font-size:23px}
+    .qins .src{margin-top:8px;font-size:13px}
+    .qins .body{font-size:14.5px;margin-top:14px;padding-top:14px}
+    .qins .stat-big{font-size:52px}
+  }
+  /* insight interstitial (unused) */
+  .insight{position:relative;overflow:hidden;border-radius:26px;color:#fff;padding:34px 26px 26px;min-height:420px;display:flex;flex-direction:column;
+    background:radial-gradient(500px 300px at 100% 0%,rgba(217,112,42,.35),transparent 65%),linear-gradient(160deg,#0b1f47,#16316a)}
+  .insight .tag{display:inline-flex;align-self:flex-start;gap:8px;align-items:center;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;
+    background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);padding:6px 12px;border-radius:999px;margin-bottom:22px}
+  .insight .qm{font-family:Georgia,serif;font-size:80px;line-height:.6;color:var(--orange);height:40px}
+  .insight blockquote{font-size:26px;line-height:1.28;font-weight:700;letter-spacing:-.015em;margin:6px 0 14px}
+  .insight blockquote em{font-style:normal;color:var(--orange-2)}
+  .insight .src{font-size:13px;color:rgba(255,255,255,.65)}
+  .insight .body{font-size:15.5px;color:rgba(255,255,255,.82);margin-top:6px}
+  .insight .stat-big{font-size:64px;font-weight:900;letter-spacing:-.04em;color:var(--orange-2);line-height:1;margin-bottom:8px}
+  .insight .foot2{margin-top:auto;padding-top:24px}
+  .insight .timer{height:3px;background:rgba(255,255,255,.15);border-radius:9px;overflow:hidden;margin-bottom:16px}
+  .insight .timer i{display:block;height:100%;width:0;background:var(--orange)}
+  .insight .cta{background:#fff;color:var(--navy);box-shadow:none}
+  .insight .cta:hover{background:#f3f5fa}
+
+  /* details form */
+  form{display:grid;gap:12px}
+  label{display:grid;gap:6px;font-size:13px;font-weight:600}
+  label .opt-l{font-weight:400;color:var(--muted)}
+  input,select{font:inherit;font-size:16px;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);width:100%}
+  input:focus,select:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 4px rgba(11,31,71,.08)}
+  .bad{border-color:var(--red)!important}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;padding:2px;border-radius:12px;border:1.5px solid transparent}
+  .chip{font-size:14px;padding:9px 13px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:500;transition:all .15s}
+  .chip:hover{border-color:#b8c4dc}
+  .chip.sel{background:var(--navy);border-color:var(--navy);color:#fff}
+  .consent{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:13px;color:var(--muted)}
+  .consent input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--orange)}
+  .consent a{color:var(--navy)}
+  .err{color:var(--red);font-size:13px;min-height:18px}
+  .safe{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);justify-content:center}
+
+  /* results */
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:9}
+  .prof{position:relative;overflow:hidden;color:#fff;border-radius:26px;padding:28px 22px 24px;
+    background:radial-gradient(500px 280px at 50% -20%,rgba(217,112,42,.45),transparent 70%),linear-gradient(160deg,#0b1f47,#16316a)}
+  .prof .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+  .badge{display:inline-block;background:var(--orange);color:#fff;font-weight:800;font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:6px 12px;border-radius:999px}
+  .prof .num{font-size:13px;color:rgba(255,255,255,.7)}
+  .prof .num b{color:#fff}
+  .persona{display:flex;gap:14px;align-items:center}
+  .persona .ico{width:64px;height:64px;border-radius:18px;background:rgba(255,255,255,.1);display:grid;place-items:center;font-size:34px;flex:none}
+  .persona small{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+  .persona h2{font-size:28px;line-height:1.1;letter-spacing:-.02em;font-weight:900}
+  .prof p.desc{color:rgba(255,255,255,.8);font-size:15px;margin:14px 0 18px}
+  .ready{display:flex;align-items:center;gap:14px}
+  .ready .meter{flex:1;background:rgba(255,255,255,.15);height:10px}
+  .ready b{font-size:22px;font-variant-numeric:tabular-nums}
+  .ready small{display:block;font-size:11px;color:rgba(255,255,255,.6);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+  .cards{display:grid;gap:10px;margin:12px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+  .card h3{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--orange);margin-bottom:12px}
+  .spec{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .spec div{background:var(--bg);border-radius:12px;padding:12px}
+  .spec small{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+  .spec b{font-size:15px}
+  .needs{list-style:none;display:grid;gap:10px}
+  .needs li{display:flex;gap:10px;font-size:15px}
+  .needs li::before{content:"✓";flex:none;width:22px;height:22px;border-radius:50%;background:var(--orange);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;margin-top:1px}
+  .hl{font-size:16px}
+  .hl b{color:var(--navy)}
+  .hl .o{color:var(--orange)}
+  .bars{display:grid;gap:9px}
+  .b-row{display:grid;grid-template-columns:minmax(0,1.6fr) 2fr 40px;gap:10px;align-items:center;font-size:13px}
+  .b-row .nm{display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .b-row .nm img{width:22px;height:15px;border-radius:2px;object-fit:cover;flex:none}
+  .b-row .nm .emb{width:24px;height:24px;border-radius:6px}
+  .b-row .nm .emb img{width:18px;height:18px}
+  .b-row .nm .emb.crest{width:20px;height:24px;font-size:9px;border-radius:0}
+  .b-row .tr{height:10px;background:var(--navy-soft);border-radius:9px;overflow:hidden}
+  .b-row .tr i{display:block;height:100%;width:0;background:var(--navy-3);border-radius:9px;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+  .b-row.me .nm{font-weight:800;color:var(--orange)}
+  .b-row.me .tr i{background:var(--orange)}
+  .b-row .n{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+  .soft{background:var(--orange-soft);border:1px solid #f4d6bd;border-radius:var(--r);padding:18px;font-size:15px}
+  .soft b{color:var(--navy)}
+  .share{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .sbtn{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border-radius:12px;font-weight:700;font-size:15px;text-decoration:none;color:#fff;transition:transform .12s}
+  .sbtn:hover{transform:translateY(-1px)}
+  .wa{background:#1faa59}.li{background:#0a66c2}.tg{background:#229ed9}.cp{background:var(--navy)}
+  .reflink{margin-top:10px;font-size:12px;color:var(--muted);text-align:center;word-break:break-all}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(90px);background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;transition:transform .25s;z-index:10}
+  .toast.on{transform:translateX(-50%) translateY(0)}
+  .spinner{width:40px;height:40px;border:3px solid var(--line);border-top-color:var(--orange);border-radius:50%;animation:spin .8s linear infinite;margin:90px auto 16px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .center{text-align:center;color:var(--muted)}
+
+  @media (max-width:880px){
+    .hero{grid-template-columns:1fr;padding:30px 22px;gap:24px;border-radius:24px}
+    h1{font-size:38px}
+    .hero .cta{width:100%}
+    .why{grid-template-columns:1fr}
+    .closer{flex-direction:column;align-items:stretch;text-align:center;padding:26px 22px}
+    .closer .cta{width:100%}
+    .co{height:60px;padding:0 18px}.co .wm{font-size:17px}
+    .insight blockquote{font-size:23px}
+  }
+  @media (max-width:420px){ .row,.spec{grid-template-columns:1fr} }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="wrap wide" id="wrap">
+  <header>
+    <a class="brand" href="./"><img src="assets/briticana-logo.png" alt=""><b>BRITICANA</b></a>
+    <div class="live"><span class="dot"></span><span id="liveTxt">Live</span></div>
+  </header>
+  <div class="demo" id="demoBanner" hidden>Demo mode: the counts are sample data. Add your Google Apps Script URL in <code>CONFIG.SCRIPT_URL</code> to go live.</div>
+
+  <!-- ================= LANDING ================= -->
+  <section class="screen on" id="s-welcome">
+    <div class="hero">
+      <div>
+        <div class="kicker">Internship Pulse 2026</div>
+        <h1>Internships: what do students <em>really</em> need?</h1>
+        <p class="lead">We're asking students across the UK, Europe and the US about their experience of internships. It takes 2 minutes of tapping, with no essays. Then see how your answers compare with students at your university.</p>
+        <button class="cta startBtn">Start <span class="arr">→</span></button>
+        <div class="trust"><span>2 minutes</span><span>Just tap your answers</span><span>See your profile at the end</span></div>
+      </div>
+      <div class="panel">
+        <h4>Students who've answered so far</h4>
+        <div class="stats">
+          <div class="stat"><b id="w-total">–</b><span>Students</span></div>
+          <div class="stat"><b id="w-countries">–</b><span>Countries</span></div>
+          <div class="stat"><b id="w-unis">–</b><span>Universities</span></div>
+        </div>
+        <div class="topflags"><div class="stack" id="flagStack"></div><span id="flagTxt"></span></div>
+        <div class="preview">
+          <div class="lbl"><span>What you'll get · example</span><span>Readiness 64</span></div>
+          <div class="who"><div class="ico">🧭</div><div><b>The Career Explorer</b><small>Wants to test a role before committing</small></div></div>
+          <div class="meter"><i id="prevMeter"></i></div>
+          <div class="tags"><span class="tagp">Data & Analytics</span><span class="tagp">Live project</span><span class="tagp">Shareable portfolio</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="band">
+      <div class="band-h"><h3>Where interns have been hired</h3><span id="coCount"></span></div>
+      <div class="marquee" style="--dur:55s"><div class="track" id="coTrack"></div></div>
+    </div>
+    <div class="band">
+      <div class="band-h"><h3>Students from these universities</h3><span id="uniCountTxt"></span></div>
+      <div class="marquee rev" style="--dur:65s"><div class="track" id="uniTrack"></div></div>
+    </div>
+    <div class="band">
+      <div class="band-h"><h3>Countries taking part</h3><span id="ctryCountTxt"></span></div>
+      <div class="marquee" style="--dur:45s"><div class="track" id="ctryTrack"></div></div>
+    </div>
+
+    <div class="closer">
+      <div><h3>The more students answer, <em>the clearer the picture.</em></h3><p>Take 2 minutes, then share it with your class so your university counts too.</p></div>
+      <button class="cta startBtn">Start <span class="arr">→</span></button>
+    </div>
+    <p class="foot">Voluntary research by Briticana. You can stop at any time. <a href="#" class="privacyLink">Privacy notice</a></p>
+  </section>
+
+  <!-- ================= DETAILS (first) ================= -->
+  <section class="screen" id="s-details">
+    <div class="qcard">
+      <div class="topbar">
+        <button class="back" id="backHome" aria-label="Back">←</button>
+        <div class="bar"><i style="width:6%"></i></div>
+        <div class="count">Start</div>
+      </div>
+      <div class="section">Before we start</div>
+      <h2 class="qtitle">Tell us a little about you</h2>
+      <p class="qsub">We group the survey results by university and country. Your details are never shown publicly.</p>
+      <form id="detailsForm" novalidate>
+        <label>Full name <input name="name" autocomplete="name"></label>
+        <label>Email <input name="email" type="email" autocomplete="email"></label>
+        <label>WhatsApp number <input name="whatsapp" type="tel" autocomplete="tel" placeholder="+44 7700 900123"></label>
+        <div class="row">
+          <label>Country <select name="country" id="countrySel"><option value="">Select…</option></select></label>
+          <label>University / college <input name="university" list="uniList" autocomplete="organization" placeholder="Start typing…"></label>
+        </div>
+        <datalist id="uniList"></datalist>
+        <label>College email <span class="opt-l">(optional; confirms you're a student)</span>
+          <input name="uniEmail" type="email" placeholder="you@student.uni.ac.uk"></label>
+        <label>LinkedIn profile <span class="opt-l">(optional)</span>
+          <input name="linkedin" type="url" placeholder="linkedin.com/in/yourname"></label>
+        <label>Internship field you're looking for
+          <div class="chips" id="domainChips"></div></label>
+        <label class="consent"><input type="checkbox" name="consent">
+          <span>I agree Briticana may store my answers and contact me by email or WhatsApp about internships. <a href="#" class="privacyLink">Privacy notice</a></span></label>
+        <div class="err" id="formErr"></div>
+        <button class="cta" type="submit">Start the survey <span class="arr">→</span></button>
+        <p class="safe">🔒 Only totals are shown publicly, never your name or contact details.</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ================= QUESTION ================= -->
+  <section class="screen" id="s-q">
+    <div class="qlayout">
+      <div class="qcard">
+        <div class="topbar">
+          <button class="back" id="backBtn" aria-label="Back">←</button>
+          <div class="bar"><i id="barFill"></i></div>
+          <div class="count" id="qCount"></div>
+        </div>
+        <div class="section" id="qSection"></div>
+        <h2 class="qtitle" id="qTitle"></h2>
+        <p class="qsub" id="qSub"></p>
+        <div class="opts" id="qOpts"></div>
+        <button class="cta next" id="nextBtn" hidden>Continue</button>
+        <div class="qnote" id="qNote"></div>
+        <p class="hint" id="qHint"></p>
+      </div>
+      <aside class="qins" id="qIns"></aside>
+    </div>
+  </section>
+
+  <!-- ================= LOADING ================= -->
+  <section class="screen" id="s-loading">
+    <div class="spinner"></div>
+    <p class="center">Adding your answers and building your profile…</p>
+  </section>
+
+  <!-- ================= RESULTS ================= -->
+  <section class="screen" id="s-wow">
+    <div class="prof">
+      <div class="top"><span class="badge">Your internship profile</span><span class="num" id="wowNum"></span></div>
+      <div class="persona"><div class="ico" id="pIco"></div><div><small id="pHello"></small><h2 id="pName"></h2></div></div>
+      <p class="desc" id="pDesc"></p>
+      <div class="ready"><div style="flex:1"><small>Internship readiness</small><div class="meter"><i id="pMeter"></i></div></div><b id="pScore">0</b></div>
+    </div>
+    <div class="cards">
+      <div class="card"><h3>Your ideal internship</h3><div class="spec" id="pSpec"></div></div>
+      <div class="card"><h3>What would move you forward</h3><ul class="needs" id="pNeeds"></ul></div>
+      <div class="soft">
+        <b id="thanksLine">Thanks for taking part.</b> Your answers are now part of the survey.
+        <h3 style="font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--orange);margin:16px 0 8px">Help your university count</h3>
+        <p style="margin-bottom:14px">Send the survey to your class group. The more students from <b id="shareUni">your university</b> answer, the higher it climbs, and your friends get their own profile too.</p>
+        <div class="share">
+          <a class="sbtn wa" id="shWa" target="_blank" rel="noopener">WhatsApp</a>
+          <a class="sbtn li" id="shLi" target="_blank" rel="noopener">LinkedIn</a>
+          <a class="sbtn tg" id="shTg" target="_blank" rel="noopener">Telegram</a>
+          <button class="sbtn cp" id="shCp">Copy link</button>
+        </div>
+        <div class="reflink" id="refLine"></div>
+      </div>
+      <div class="card"><h3>Your university</h3><div class="hl" id="uniLine"></div></div>
+      <div class="card"><h3>You're not alone</h3><div class="hl" id="peerLine"></div></div>
+      <div class="card"><h3>University leaderboard</h3><div class="bars" id="uniBars"></div></div>
+      <div class="card"><h3>Responses by country</h3><div class="bars" id="countryBars"></div></div>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   CONFIG
+   ===================================================================== */
+const CONFIG = {
+  // Paste the Web App URL from Google Apps Script (Deploy → Web app). Leave empty for demo mode.
+  SCRIPT_URL: '',
+  PRIVACY_URL: '#',          // your privacy notice link
+
+  // Hiring companies strip. To show a real logo, put the file in assets/companies/ and set logo: 'assets/companies/kainos.png'
+  COMPANIES: [
+    { name:'MGS Pharmaceutical' }, { name:'House of Spices Ltd' },
+    { name:'Hyundai', cc:'IE' }, { name:'Avery Dennison', cc:'IE' }, { name:'National Grid', cc:'GB' },
+    { name:'JSM Group', cc:'GB' }, { name:'Boots Healthcare', cc:'IE' }, { name:'Fraunhofer', cc:'DE' },
+    { name:'Sanofi', cc:'IE' }, { name:'Sun Life', cc:'IE' }, { name:'Open Cosmos', cc:'GB' },
+    { name:'Personaservice', cc:'DE' }, { name:'Kainos', cc:'GB' }, { name:'Luminance', cc:'GB' },
+    { name:'APC Rayleigh', cc:'GB' }, { name:'New Orbits Space Ltd', cc:'GB' }
+  ],
+
+  DOMAINS: ['Business & Management','Marketing & Communications','Finance & Accounting','Data & Analytics','Software & IT',
+            'Engineering','Healthcare & Life Sciences','HR & People','Law & Policy','Design & Creative','Sustainability','Not sure yet'],
+
+  // Best quality: your own emblem files, e.g. { 'University of Manchester': 'assets/universities/manchester.png' }
+  UNI_LOGOS: {},
+  // Otherwise: website domain for each university (emblem is loaded from the university's own site icon).
+  // Students who give a college email also teach the system their university's domain automatically.
+  // Focus countries: UK, Ireland, Germany, Finland, Sweden
+  UNI_DOMAINS: {
+    // United Kingdom
+    'University of Manchester':'manchester.ac.uk','University College London':'ucl.ac.uk','King\'s College London':'kcl.ac.uk',
+    'University of Leeds':'leeds.ac.uk','University of Birmingham':'birmingham.ac.uk','Coventry University':'coventry.ac.uk',
+    'University of Hertfordshire':'herts.ac.uk','Ulster University':'ulster.ac.uk','University of Glasgow':'gla.ac.uk',
+    'University of Edinburgh':'ed.ac.uk','University of Bristol':'bristol.ac.uk','University of Nottingham':'nottingham.ac.uk',
+    'University of Greenwich':'gre.ac.uk','Middlesex University':'mdx.ac.uk','University of East London':'uel.ac.uk',
+    // Ireland
+    'Trinity College Dublin':'tcd.ie','University College Dublin':'ucd.ie','Dublin City University':'dcu.ie','University of Galway':'universityofgalway.ie',
+    'University College Cork':'ucc.ie','University of Limerick':'ul.ie','Maynooth University':'maynoothuniversity.ie','TU Dublin':'tudublin.ie',
+    // Germany
+    'Technical University of Munich':'tum.de','LMU Munich':'lmu.de','Heidelberg University':'uni-heidelberg.de',
+    'Humboldt University of Berlin':'hu-berlin.de','Free University of Berlin':'fu-berlin.de','TU Berlin':'tu.berlin',
+    'RWTH Aachen University':'rwth-aachen.de','Karlsruhe Institute of Technology':'kit.edu','University of Hamburg':'uni-hamburg.de',
+    // Finland
+    'University of Helsinki':'helsinki.fi','Aalto University':'aalto.fi','Tampere University':'tuni.fi',
+    'University of Turku':'utu.fi','University of Oulu':'oulu.fi',
+    // Sweden
+    'Lund University':'lu.se','Uppsala University':'uu.se',
+    'Stockholm University':'su.se','Chalmers University of Technology':'chalmers.se'
+  }
+};
+
+/* =====================================================================
+   QUESTIONS (10) + an insight shown after each one
+   ===================================================================== */
+const QUESTIONS = [
+  { id:'stage', section:'Your starting point', title:'Where are you in your journey right now?', type:'single',
+    options:[['📘','First or second-year student'],['🎓','Final-year student'],['🧪','Master\'s / postgraduate'],['🚀','Recent graduate (0–2 years)'],['🔄','Switching careers']],
+    insight:{ tag:'Food for thought', quote:'For the things we have to learn before we can do them, we learn <em>by doing them</em>.', src:'Aristotle, Nicomachean Ethics',
+      body:'Whatever stage you\'re at, the fastest learning happens on real work, not in more theory.' } },
+
+  { id:'experience', section:'Your starting point', title:'How much real work experience do you have in your field?', type:'single',
+    options:[['🌱','None yet'],['🧾','Part-time jobs, but not in my field'],['🧩','One internship or placement'],['🏆','Two or more internships'],['⚙️','I\'m interning right now']],
+    insight:{ tag:'Did you know?', quote:'Many entry-level roles ask for <em>experience</em>. That\'s the loop: you need experience to get experience.',
+      body:'An internship is the most direct way out of it, because it is experience you can point to.' } },
+
+  { id:'goal', section:'What you want', title:'What do you want an internship to give you most?', type:'single',
+    options:[['📄','Real experience for my CV'],['🧭','A chance to try a career before committing'],['🛠️','Practical skills I don\'t get at university'],['🤝','Contacts and a strong reference'],['🎯','A route to a job offer'],['🗂️','Work I can show in a portfolio']],
+    insight:{ tag:'The difference', quote:'Courses teach a subject. An internship shows you <em>the role</em>.',
+      body:'A course gives you exercises with known answers. An internship gives you a real brief, a deadline and someone who expects a result.' } },
+
+  { id:'evidence', section:'Proving your skills', title:'If an employer asked tomorrow, how easily could you prove your practical skills?', type:'single',
+    options:[['💪','Very easily, I have real evidence'],['👍','Fairly easily'],['🤔','I\'m not sure'],['😬','Only with difficulty'],['🚫','I couldn\'t yet']],
+    insight:{ tag:'How hiring works', quote:'Real work. <em>Real evidence.</em>',
+      body:'A grade shows what you know. A finished project, a mark from a reviewer and a reference show what you can do, and that\'s what recruiters look for.' } },
+
+  { id:'blockers', section:'What\'s in the way', title:'What has made getting an internship hard so far?', sub:'Pick up to 3.', type:'multi', max:3,
+    options:[['📭','No replies to my applications'],['🔁','They all want experience already'],['🧭','I don\'t know where to look'],['🌍','Visa or location limits'],['💸','Unpaid or too costly to relocate'],['⏰','Hard to fit around my studies'],['❓','Not sure which field to choose'],['🙋','Nothing yet, I haven\'t tried']],
+    exclusive:['Nothing yet, I haven\'t tried'],
+    insight:{ tag:'Live from other students', live:'blockers',
+      body:'Most of these hurdles are about access, not ability. Online, project-based internships remove the location and timing barriers.' } },
+
+  { id:'workType', section:'The work itself', title:'What kind of work would you most like to do?', type:'single',
+    options:[['🏢','A live project for a real company'],['📚','A case study or simulation'],['👀','Shadowing people at work'],['💡','My own project with guidance'],['🤷','Not sure yet']],
+    insight:{ tag:'Did you know?', quote:'The best practice is <em>a real brief</em>.',
+      body:'In a live project the company sets the output it needs and provides safe-to-share data to work with. You get the real problem, with no risk to anyone.' } },
+
+  { id:'support', section:'How you work best', title:'When you\'re stuck on a work task, what helps you most?', type:'single',
+    options:[['🧭','A clear step-by-step procedure'],['🧑‍🏫','A support team or mentor to ask'],['🕊️','Freedom to work it out my own way'],['📎','Examples of how others did it']],
+    insight:{ tag:'Good to know', quote:'The company sets the <em>what</em>. Good guidance shows you the <em>how</em>.',
+      body:'Strong internships give you a procedure and free tools to start with, and still let you use your own approach.' } },
+
+  { id:'mustHave', section:'What makes it worth it', title:'What would make an internship truly worth it for you?', sub:'Pick up to 2.', type:'multi', max:2,
+    options:[['📝','Every piece of work graded'],['🔗','A portfolio link I can share with recruiters'],['🔎','Employers can verify my internship'],['✉️','A reference letter when I need one'],['🏢','Working on a real company\'s project'],['🗓️','Flexibility around my studies']],
+    insight:{ tag:'Think about this', quote:'One link. Every project. <em>Every mark.</em>',
+      body:'A shareable portfolio lets a recruiter see the work you completed and how it was assessed, not just a line on your CV.' } },
+
+  { id:'duration', section:'Your time', title:'How long would you want your internship to run?', type:'single',
+    options:[['⚡','1 month, to test a role'],['📆','2–3 months'],['📈','3–6 months, to build a strong portfolio'],['🤔','Not sure yet']],
+    insight:{ tag:'Did you know?', quote:'One month lets you <em>test</em> a role. Three months lets you <em>prove</em> it.',
+      body:'A single project shows you can deliver. Several graded projects show you can keep delivering, and that\'s a stronger story for employers.' } },
+
+  { id:'price', section:'Price check', title:'Would €149 a month feel fair for an internship with live company projects, a graded portfolio, employer verification and a reference letter?', type:'single',
+    options:[['👍','Yes, that\'s fair'],['🤏','A little high'],['✋','Too high for me'],['🤔','Not sure']],
+    insight:{ tag:'Think about this', quote:'Experience is an investment. What matters is <em>what you get back</em>.',
+      body:'Ask what you would walk away with: skills you actually used, work you can show, and people who can vouch for you.' } },
+
+  { id:'studentOffer', section:'Student offer', title:'What if students got a special price?',
+    sub:'€141 for a single month (5% off), or €134 a month when you choose 3 months or more (10% off).', type:'single',
+    showIf: a => a.price && a.price !== 'Yes, that\'s fair',
+    options:[['🎯','€134 a month for 3+ months works for me'],['⚡','€141 for one month works for me'],['🤔','Maybe, I\'d need to know more'],['✋','Still too much for me']],
+    insight:{ tag:'Last thought', quote:'The best time to build evidence is <em>before</em> you need it.',
+      body:'Starting while you\'re still studying means your portfolio and references are ready when graduate applications open.' } }
+];
+const visible = () => QUESTIONS.filter(q => !q.showIf || q.showIf(answers));
+const optText = o => Array.isArray(o) ? o[1] : o;
+const optEmoji = o => Array.isArray(o) ? o[0] : '';
+
+/* =====================================================================
+   PROFILE LOGIC
+   ===================================================================== */
+const PERSONAS = {
+  'Real experience for my CV':                    ['🧱','The Experience Builder','You want solid, relevant experience that makes your CV stand out to recruiters.'],
+  'A chance to try a career before committing':   ['🧭','The Career Explorer','You want to test a role from the inside before committing to a career path.'],
+  'Practical skills I don\'t get at university':  ['🛠️','The Skill Builder','You want hands-on skills that university theory doesn\'t give you.'],
+  'Contacts and a strong reference':              ['🤝','The Connector','You want people in the industry who know your work and will vouch for you.'],
+  'A route to a job offer':                       ['🎯','The Job-Ready Achiever','You want an internship that leads straight towards a job.'],
+  'Work I can show in a portfolio':               ['🗂️','The Portfolio Maker','You want finished work you can put in front of any employer.']
+};
+function buildProfile(a, d){
+  const exp = {'None yet':10,'Part-time jobs, but not in my field':22,'One internship or placement':40,'Two or more internships':55,'I\'m interning right now':48}[a.experience] ?? 20;
+  const ev  = {'Very easily, I have real evidence':45,'Fairly easily':32,'I\'m not sure':18,'Only with difficulty':10,'I couldn\'t yet':4}[a.evidence] ?? 15;
+  const score = Math.max(8, Math.min(98, exp + ev));
+  const [ico, name, desc] = PERSONAS[a.goal] || ['🧭','The Career Explorer','You want to find the right direction and the experience to back it up.'];
+  const field = d.domain && d.domain!=='Not sure yet' ? d.domain : 'your chosen field';
+  const needs = [];
+  const B = a.blockers || [];
+  if (B.includes('They all want experience already')) needs.push('A short, project-based internship to break the "experience first" loop');
+  if (B.includes('No replies to my applications')) needs.push('Evidence on your CV that gets replies: real projects, marks and a reference');
+  if (B.includes('I don\'t know where to look')) needs.push(`A clear route into internships in ${field}`);
+  if (B.includes('Visa or location limits') || B.includes('Unpaid or too costly to relocate')) needs.push('A remote internship you can do from anywhere, with no relocation');
+  if (B.includes('Hard to fit around my studies')) needs.push('A flexible format that fits around your timetable');
+  if (B.includes('Not sure which field to choose')) needs.push(`A one-month project to test ${field} before you commit`);
+  if (score < 45) needs.push('Verified proof of your skills that employers can check');
+  if ((a.mustHave||[]).includes('A portfolio link I can share with recruiters')) needs.push('One shareable link that shows every project you completed');
+  if (needs.length < 3) needs.push('A live company brief so your first experience is real, not simulated');
+  if (needs.length < 3) needs.push('Feedback and marks on each piece of work, so you know you\'re improving');
+  // internal lead score for the sheet (not shown to the student)
+  let lead = 0;
+  lead += {'Yes, that\'s fair':4,'A little high':2,'Not sure':1}[a.price] || 0;
+  lead += {'€134 a month for 3+ months works for me':4,'€141 for one month works for me':3,'Maybe, I\'d need to know more':1}[a.studentOffer] || 0;
+  if (['2–3 months','3–6 months, to build a strong portfolio'].includes(a.duration)) lead += 2;
+  if (a.workType==='A live project for a real company') lead += 1;
+  if (score < 50) lead += 1;
+  return { ico, name, desc, score, needs: needs.slice(0,4), field,
+    leadTier: lead>=6?'Hot':lead>=3?'Warm':'Cold' };
+}
+
+/* =====================================================================
+   STATE
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const answers = {};
+let details = null, idx = 0, STATS = null;
+const params = new URLSearchParams(location.search);
+const referredBy = (params.get('ref')||'').slice(0,16);
+const store = { get(k){ try { return localStorage.getItem(k); } catch { return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch {} } };
+const myRef = (store.get('brt_ref') || Math.random().toString(36).slice(2,8)).toUpperCase();
+store.set('brt_ref', myRef);
+const respId = store.get('brt_id') || (Date.now().toString(36) + Math.random().toString(36).slice(2,8));
+store.set('brt_id', respId);
+const isDemo = !CONFIG.SCRIPT_URL;
+if (isDemo) $('#demoBanner').hidden = false;
+document.querySelectorAll('.privacyLink').forEach(a=>a.href = CONFIG.PRIVACY_URL);
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id===id));
+  $('#wrap').classList.toggle('wide', id==='s-welcome');
+  $('#wrap').classList.toggle('mid', id==='s-q');
+  window.scrollTo(0,0);
+}
+
+/* =====================================================================
+   COUNTRIES (UK, EU, US only) & FLAGS
+   ===================================================================== */
+const EU = 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE'.split(' ');
+const CODES = ['GB','US', ...EU];
+const regionName = new Intl.DisplayNames(['en'],{type:'region'});
+const cname = cc => { try { return regionName.of(cc); } catch { return cc; } };
+const flagImg = cc => `<img alt="${cname(cc)} flag" loading="lazy" src="https://flagcdn.com/w80/${cc.toLowerCase()}.png">`;
+(function fillCountries(){
+  const sel = $('#countrySel');
+  const add = (v,t,dis) => { const o=document.createElement('option'); o.value=v; o.textContent=t; if(dis) o.disabled=true; sel.appendChild(o); };
+  add('GB','United Kingdom'); add('US','United States'); add('IE','Ireland');
+  add('','── European Union ──',true);
+  EU.filter(c=>c!=='IE').sort((a,b)=>cname(a).localeCompare(cname(b))).forEach(c=>add(c,cname(c)));
+  const guess = ((navigator.language||'').split('-')[1]||'').toUpperCase();
+  if (CODES.includes(guess)) sel.value = guess;
+})();
+Object.keys(CONFIG.UNI_DOMAINS).forEach(u=>{ const o=document.createElement('option'); o.value=u; $('#uniList').appendChild(o); });
+$('#domainChips').innerHTML = CONFIG.DOMAINS.map(d=>`<button type="button" class="chip" data-v="${d}">${d}</button>`).join('');
+$('#domainChips').onclick = e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  $('#domainChips').querySelectorAll('.chip').forEach(c=>c.classList.toggle('sel', c===b));
+  $('#domainChips').dataset.value = b.dataset.v;
+  $('#domainChips').classList.remove('bad');
+};
+
+/* =====================================================================
+   UNIVERSITY EMBLEMS
+   ===================================================================== */
+let uniDomains = { ...CONFIG.UNI_DOMAINS };
+function initials(name){
+  const skip = /^(university|of|the|college|and|&|institute|school|for|at)$/i;
+  const w = name.replace(/[^\p{L}\s']/gu,' ').split(/\s+/).filter(x=>x && !skip.test(x));
+  return (w.slice(0,3).map(x=>x[0]).join('') || name[0] || '?').toUpperCase();
+}
+function emblem(name){
+  const key = Object.keys(uniDomains).find(k=>k.toLowerCase()===String(name).toLowerCase());
+  const dom = key && uniDomains[key];
+  const local = CONFIG.UNI_LOGOS[key || name];
+  if (local) return `<span class="emb"><img alt="" src="${esc(local)}"></span>`;
+  if (!dom) return `<span class="emb crest">${esc(initials(name))}</span>`;
+  return `<span class="emb"><img alt="" data-ini="${esc(initials(name))}" data-dom="${esc(dom)}" src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(dom)}&sz=128" onload="embCheck(this)" onerror="embFail(this)"></span>`;
+}
+// Google icon too small or missing → try DuckDuckGo's icon → fall back to the initials crest
+function embFail(img){
+  if (!img.dataset.tried){ img.dataset.tried='1'; img.src=`https://icons.duckduckgo.com/ip3/${img.dataset.dom}.ico`; return; }
+  const s=img.parentNode; s.className='emb crest'; s.textContent=img.dataset.ini;
+}
+function embCheck(img){ if (img.naturalWidth < (img.dataset.tried ? 24 : 32)) embFail(img); }
+
+/* =====================================================================
+   STATS (API or demo)
+   ===================================================================== */
+const DEMO = {
+  total: 1284,
+  byCountry: {GB:402,IE:188,DE:121,US:117,FR:84,NL:73,IT:66,ES:58,PL:47,PT:31,BE:29,SE:22},
+  byUni: {'University of Manchester':88,'Trinity College Dublin':81,'Technical University of Munich':64,'University College Dublin':59,'Aalto University':51,
+          'Lund University':47,'Coventry University':43,'University of Edinburgh':38,'University of Helsinki':33,'LMU Munich':29,'University of Leeds':27,'Uppsala University':22},
+  uniCount: 214, uniDomains: {},
+  answers: { blockers: {'They all want experience already':742,'No replies to my applications':611,'I don\'t know where to look':402,'Hard to fit around my studies':356,'Visa or location limits':188,'Not sure which field to choose':240},
+             goal: {'Real experience for my CV':402,'A chance to try a career before committing':231,'Practical skills I don\'t get at university':260,'A route to a job offer':244} }
+};
+function demoStats(mine){
+  let s; try { s = JSON.parse(store.get('brt_demo')) } catch {}
+  s = s || JSON.parse(JSON.stringify(DEMO));
+  if (mine){
+    s.total++;
+    s.byCountry[mine.country]=(s.byCountry[mine.country]||0)+1;
+    const u = mine.university;
+    if (!s.byUni[u]) s.uniCount++;
+    s.byUni[u]=(s.byUni[u]||0)+1;
+    Object.entries(mine.answers).forEach(([q,v])=>{ s.answers[q]=s.answers[q]||{}; [].concat(v).forEach(x=>s.answers[q][x]=(s.answers[q][x]||0)+1); });
+    store.set('brt_demo', JSON.stringify(s));
+    s.you = { rank:s.total, uniRank: s.byUni[u], refCount: 0 };
+  }
+  return s;
+}
+async function getStats(){
+  if (isDemo) return demoStats();
+  const r = await fetch(CONFIG.SCRIPT_URL + '?action=stats');
+  return r.json();
+}
+async function post(payload){
+  if (isDemo){ await new Promise(r=>setTimeout(r,900)); return payload.stage==='completed' ? demoStats(payload) : null; }
+  const r = await fetch(CONFIG.SCRIPT_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(payload) });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'Submit failed');
+  return j.stats;
+}
+
+/* =====================================================================
+   LANDING
+   ===================================================================== */
+function countUp(el, to, prefix=''){
+  const start = performance.now(), dur = 1200;
+  const step = t => { const p=Math.min(1,(t-start)/dur), e=1-Math.pow(1-p,3);
+    el.textContent = prefix + Math.round(to*e).toLocaleString(); if(p<1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function fillTrack(el, html){
+  if (!html.length) return;
+  let items = html.slice();
+  while (items.length < 10) items = items.concat(html);
+  el.innerHTML = items.join('') + items.join('');
+}
+function renderCompanies(){
+  fillTrack($('#coTrack'), CONFIG.COMPANIES.map((c,i)=>`<div class="co gray" title="${esc(c.name)}">
+      ${c.logo ? `<img class="logo" src="${esc(c.logo)}" alt="${esc(c.name)}">` : `<span class="wm s${i%4+1}">${esc(c.name)}</span>`}
+      ${c.cc ? `<span class="cc">${flagImg(c.cc)}${c.cc==='GB'?'UK':c.cc}</span>` : ''}</div>`));
+  $('#coCount').innerHTML = `<b>${CONFIG.COMPANIES.length}</b> employers`;
+}
+const inScope = ([cc]) => CODES.includes(cc);
+function renderLanding(s){
+  STATS = s;
+  Object.assign(uniDomains, s.uniDomains || {});
+  const ctry = Object.entries(s.byCountry).filter(inScope).sort((a,b)=>b[1]-a[1]);
+  countUp($('#w-total'), s.total);
+  countUp($('#w-countries'), ctry.length);
+  countUp($('#w-unis'), s.uniCount);
+  $('#liveTxt').textContent = `${s.total.toLocaleString()} students`;
+  $('#flagStack').innerHTML = ctry.slice(0,6).map(([cc])=>flagImg(cc)).join('');
+  $('#flagTxt').textContent = ctry.length ? `Most active: ${ctry.slice(0,3).map(([c])=>cname(c)).join(', ')}` : '';
+  fillTrack($('#ctryTrack'), ctry.map(([cc,n])=>`<div class="ctry">${flagImg(cc)}<div><b>${cname(cc)}</b><small><strong>${n.toLocaleString()}</strong> students</small></div></div>`));
+  $('#ctryCountTxt').innerHTML = `<b>${ctry.length}</b> countries`;
+  const unis = Object.entries(s.byUni).sort((a,b)=>b[1]-a[1]).slice(0,24);
+  fillTrack($('#uniTrack'), unis.map(([u,n])=>`<div class="uni gray">${emblem(u)}<div><b>${esc(u)}</b><small>${n} students</small></div></div>`));
+  $('#uniCountTxt').innerHTML = `<b>${s.uniCount.toLocaleString()}</b> universities`;
+}
+renderCompanies();
+setTimeout(()=>$('#prevMeter').style.width='64%', 300);
+getStats().then(renderLanding).catch(()=>{ $('#liveTxt').textContent='Live'; });
+document.querySelectorAll('.startBtn').forEach(b=>b.onclick = () => show('s-details'));
+$('#backHome').onclick = () => show('s-welcome');
+
+/* =====================================================================
+   DETAILS (lead captured before the questions)
+   ===================================================================== */
+const reEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+$('#detailsForm').onsubmit = e => {
+  e.preventDefault();
+  const f = e.target, fd = Object.fromEntries(new FormData(f));
+  fd.domain = $('#domainChips').dataset.value || '';
+  f.querySelectorAll('.bad').forEach(i=>i.classList.remove('bad'));
+  const bad = [];
+  if ((fd.name||'').trim().length<2) bad.push(f.elements.name);
+  if (!reEmail.test(fd.email||'')) bad.push(f.elements.email);
+  if (!/^\+?[\d\s\-()]{8,18}$/.test(fd.whatsapp||'')) bad.push(f.elements.whatsapp);
+  if (!CODES.includes(fd.country)) bad.push(f.elements.country);
+  if ((fd.university||'').trim().length<3) bad.push(f.elements.university);
+  if (fd.uniEmail && !reEmail.test(fd.uniEmail)) bad.push(f.elements.uniEmail);
+  if (fd.linkedin && !/linkedin\.com\//i.test(fd.linkedin)) bad.push(f.elements.linkedin);
+  if (!fd.domain) bad.push($('#domainChips'));
+  bad.forEach(el=>el.classList.add('bad'));
+  if (bad.length){ $('#formErr').textContent = 'Please complete the highlighted fields.'; bad[0].scrollIntoView({block:'center',behavior:'smooth'}); return; }
+  if (!fd.consent){ $('#formErr').textContent = 'Please tick the consent box so we can send your profile.'; return; }
+  $('#formErr').textContent = '';
+  details = { ...fd, consent:true, university: fd.university.trim().replace(/\s+/g,' ') };
+  // learn this university's emblem from the college email domain
+  if (fd.uniEmail) { const dom = fd.uniEmail.split('@')[1].toLowerCase().replace(/^(student|students|mail|stu|live|my)\./,''); if (!uniDomains[details.university]) uniDomains[details.university] = dom; }
+  post(basePayload('lead')).catch(()=>{});   // save the lead now, even if they stop halfway
+  idx = 0; renderQ(); show('s-q');
+};
+function basePayload(stage){
+  return { id: respId, stage, ...details, answers: { ...answers },
+    ref: myRef, referredBy, userAgent: navigator.userAgent.slice(0,180),
+    lang: navigator.language, tz: Intl.DateTimeFormat().resolvedOptions().timeZone };
+}
+
+/* =====================================================================
+   QUESTIONS
+   ===================================================================== */
+function renderQ(){
+  const list = visible(), q = list[idx];
+  // 10 questions; the 11th (student offer) appears only if €149 wasn't "fair"
+  const total = list.length;
+  $('#barFill').style.width = (8 + idx/total*88)+'%';
+  $('#qCount').textContent = `${idx+1}/${total}`;
+  $('#qSection').textContent = q.section;
+  $('#qTitle').textContent = q.title;
+  $('#qSub').textContent = q.sub || '';
+  $('#qSub').hidden = !q.sub;
+  const multi = q.type==='multi';
+  const cur = answers[q.id] || (multi ? [] : null);
+  $('#qOpts').innerHTML = q.options.map((o,i)=>{
+    const t = optText(o), sel = multi ? cur.includes(t) : cur===t;
+    return `<button class="opt ${multi?'multi':''} ${sel?'sel':''}" data-v="${esc(t)}"><span class="k">${multi ? (sel?'✓':'') : i+1}</span><span class="em">${optEmoji(o)}</span><span>${esc(t)}</span></button>`;
+  }).join('');
+  $('#nextBtn').hidden = !multi;
+  $('#qHint').textContent = multi ? '' : 'Tap an answer. Number keys work too';
+  updateMulti(q);
+  $('#qOpts').querySelectorAll('.opt').forEach(b=> b.onclick = () => pick(q, b.dataset.v));
+  renderInsight(q);
+}
+// Bold quote in the side panel (above the question on mobile), explanation as a note under the answers
+let shownInsight = -1;
+function renderInsight(q){
+  if (shownInsight === idx) return;   // don't re-animate while the student is selecting
+  shownInsight = idx;
+  const ins = q.insight || {}, panel = $('#qIns'), note = $('#qNote');
+  let html = `<span class="tag">💡 ${esc(ins.tag || 'Food for thought')}</span>`;
+  if (ins.live){
+    const counts = (STATS && STATS.answers && STATS.answers[ins.live]) || {};
+    const top = Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
+    html += top && STATS.total
+      ? `<div class="stat-big">${Math.round(top[1]/STATS.total*100)}%</div><blockquote>of students say <em>“${esc(top[0].toLowerCase())}”</em>.</blockquote>`
+      : `<blockquote>You're not alone. <em>Most students</em> face the same hurdles.</blockquote>`;
+  } else {
+    html += `<div class="qm">“</div><blockquote>${ins.quote || ''}</blockquote>${ins.src?`<p class="src">${ins.src}</p>`:''}`;
+  }
+  if (ins.body) html += `<p class="body">${ins.body}</p>`;
+  panel.innerHTML = html;
+  note.innerHTML = '';
+  [panel, note].forEach(el=>{ el.classList.remove('fade'); void el.offsetWidth; el.classList.add('fade'); });
+}
+function updateMulti(q){
+  if (q.type!=='multi') return;
+  const cur = answers[q.id]||[];
+  $('#nextBtn').disabled = cur.length===0;
+  $('#nextBtn').textContent = cur.length ? `Continue (${cur.length} selected)` : 'Select at least one';
+  if (q.max) $('#qOpts').querySelectorAll('.opt').forEach(b=> b.classList.toggle('dim', cur.length>=q.max && !cur.includes(b.dataset.v)));
+}
+function pick(q, v){
+  if (q.type==='single'){
+    answers[q.id] = v;
+    if (q.id==='price') delete answers.studentOffer;
+    renderQ(); setTimeout(afterAnswer, 260); return;
+  }
+  let cur = answers[q.id] ? answers[q.id].slice() : [];
+  const ex = q.exclusive||[];
+  if (cur.includes(v)) cur = cur.filter(x=>x!==v);
+  else if (ex.includes(v)) cur = [v];
+  else {
+    cur = cur.filter(x=>!ex.includes(x));
+    if (q.max && cur.length>=q.max) { toast(`Pick up to ${q.max}`); return; }
+    cur.push(v);
+  }
+  answers[q.id] = cur; renderQ();
+}
+function afterAnswer(){
+  if (idx < visible().length-1){ idx++; renderQ(); }
+  else finish();
+}
+$('#nextBtn').onclick = afterAnswer;
+$('#backBtn').onclick = () => { if (idx>0){ idx--; renderQ(); } else show('s-details'); };
+document.addEventListener('keydown', e=>{
+  if (!$('#s-q').classList.contains('on') || e.target.tagName==='INPUT') return;
+  const n = parseInt(e.key,10), q = visible()[idx];
+  if (n>=1 && n<=q.options.length) pick(q, optText(q.options[n-1]));
+  if (e.key==='Enter' && q.type==='multi' && (answers[q.id]||[]).length) afterAnswer();
+});
+
+/* =====================================================================
+   FINISH + RESULTS
+   ===================================================================== */
+async function finish(){
+  show('s-loading');
+  const prof = buildProfile(answers, details);
+  const payload = { ...basePayload('completed'), profile: prof.name, readiness: prof.score, leadTier: prof.leadTier };
+  let s;
+  try { s = await post(payload); }
+  catch { try { s = await getStats(); } catch { s = STATS || DEMO; } }
+  await new Promise(r=>setTimeout(r,500));
+  renderWow(s || STATS || DEMO, prof);
+}
+function bars(el, entries, meKey, labelFn = k=>esc(k)){
+  const max = Math.max(...entries.map(e=>e[1]), 1);
+  el.innerHTML = entries.map(([k,n])=>`<div class="b-row ${k===meKey?'me':''}"><span class="nm">${labelFn(k)}<span>${k===meKey?' · you':''}</span></span><span class="tr"><i data-w="${n/max*100}"></i></span><span class="n">${n}</span></div>`).join('');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.querySelectorAll('.tr i').forEach(i=>i.style.width=i.dataset.w+'%')));
+}
+function renderWow(s, prof){
+  show('s-wow');
+  Object.assign(uniDomains, s.uniDomains || {});
+  const you = s.you || {}, uni = details.university, first = details.name.trim().split(/\s+/)[0];
+  const rank = you.rank || s.total;
+  $('#wowNum').innerHTML = `Student <b>#${rank.toLocaleString()}</b>`;
+  $('#pIco').textContent = prof.ico;
+  $('#pHello').textContent = `${first}, you are`;
+  $('#pName').textContent = prof.name;
+  $('#pDesc').textContent = prof.desc;
+  countUp($('#pScore'), prof.score);
+  setTimeout(()=>$('#pMeter').style.width = prof.score+'%', 200);
+
+  const a = answers;
+  $('#pSpec').innerHTML = [
+    ['Field', prof.field==='your chosen field' ? 'Open to explore' : prof.field],
+    ['Type of work', a.workType==='Not sure yet' ? 'Live project to start' : a.workType],
+    ['Length', a.duration==='Not sure yet' ? 'Start with 1 month' : a.duration],
+    ['Must-haves', (a.mustHave||[]).join(' + ') || 'Graded work + portfolio']
+  ].map(([k,v])=>`<div><small>${k}</small><b>${esc(v)}</b></div>`).join('');
+  $('#pNeeds').innerHTML = prof.needs.map(n=>`<li>${esc(n)}</li>`).join('');
+  $('#thanksLine').textContent = `Thanks for taking part, ${first}.`;
+
+  const uniSorted = Object.entries(s.byUni).sort((x,y)=>y[1]-x[1]);
+  const uniPos = uniSorted.findIndex(([k])=>k.toLowerCase()===uni.toLowerCase())+1;
+  const uniN = you.uniRank || (s.byUni[uni]||1);
+  $('#uniLine').innerHTML = `<div style="display:flex;gap:12px;align-items:center">${emblem(uni)}<div>` + (uniN<=1
+    ? `You're the <b class="o">first student from ${esc(uni)}</b>! Share it with your class to put ${esc(uni)} on the board.`
+    : `<b>${esc(uni)}</b> has <b class="o">${uniN}</b> responses${uniPos?` and ranks <b class="o">#${uniPos}</b> of ${s.uniCount}`:''}. ${uniPos>1?`Just <b class="o">${uniSorted[uniPos-2][1]-uniN+1}</b> more to overtake ${esc(uniSorted[uniPos-2][0])}.`:'You\'re leading the board! 🏆'}`) + `</div></div>`;
+
+  const bl = (s.answers||{}).blockers || {}, myB = (a.blockers||[])[0];
+  const gl = (s.answers||{}).goal || {};
+  $('#peerLine').innerHTML = (myB && bl[myB])
+    ? `<b class="o">${Math.round(bl[myB]/s.total*100)}%</b> of students also said “${esc(myB.toLowerCase())}”. ${gl[a.goal]?`And <b class="o">${Math.round(gl[a.goal]/s.total*100)}%</b> share your main goal.`:''}`
+    : `Your answers are now part of the picture for <b class="o">${s.total.toLocaleString()}</b> students.`;
+
+  const top = uniSorted.slice(0,6); if (uniPos>6) top.push(uniSorted[uniPos-1]);
+  bars($('#uniBars'), top, uniSorted[uniPos-1]?.[0], u=>`${emblem(u)}<span>${esc(u)}</span>`);
+  bars($('#countryBars'), Object.entries(s.byCountry).filter(inScope).sort((x,y)=>y[1]-x[1]).slice(0,8), details.country, cc=>`${flagImg(cc)}<span>${cname(cc)}</span>`);
+
+  $('#shareUni').textContent = uni;
+  const link = location.origin + location.pathname + '?ref=' + myRef;
+  const msg = `I just did a 2-minute student survey on internships and got my free profile. Apparently I'm "${prof.name}" 👀 It's just tapping. Add your answers so ${uni} counts too (we're at ${uniN} so far) 👉 ${link}`;
+  $('#shWa').href = 'https://wa.me/?text=' + encodeURIComponent(msg);
+  $('#shLi').href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(link);
+  $('#shTg').href = 'https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(msg);
+  $('#shCp').onclick = async () => {
+    if (navigator.share) { try { await navigator.share({text:msg, url:link}); return; } catch{} }
+    try { await navigator.clipboard.writeText(msg); toast('Link copied. Paste it in your class group'); } catch { toast(link); }
+  };
+  $('#refLine').textContent = `Your invite code: ${myRef}${you.refCount?` · ${you.refCount} friends joined via your link`:''}`;
+  confetti();
+}
+
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+function esc(t){ return String(t).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),1800); }
+function confetti(){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv=$('#confetti'), cx=cv.getContext('2d'); cv.width=innerWidth; cv.height=innerHeight;
+  const cols=['#0b1f47','#d9702a','#24468c','#ef8a3f','#ffffff'];
+  const ps=Array.from({length:170},()=>({x:innerWidth/2,y:innerHeight*.28,vx:(Math.random()-.5)*15,vy:Math.random()*-15-4,s:Math.random()*7+4,c:cols[Math.random()*5|0],r:Math.random()*6,vr:(Math.random()-.5)*.3}));
+  let f=0; (function tick(){ cx.clearRect(0,0,cv.width,cv.height);
+    ps.forEach(p=>{p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore();});
+    if(++f<190) requestAnimationFrame(tick); else cx.clearRect(0,0,cv.width,cv.height); })();
+}
+</script>
+</body>
+</html>
