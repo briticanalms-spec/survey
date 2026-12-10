@@ -35,3 +35,12 @@ Until a URL is set, the page runs in **demo mode** with sample numbers and shows
 ## Before launch
 - Set `CONFIG.PRIVACY_URL` to your privacy notice.
 - Check you're allowed to show the employer names and logos.
+
+## Security
+- **Never share the Google Sheet itself** ("Anyone with the link" on the sheet's Share button). The web app's "Who has access: Anyone" setting is different and safe: it only lets the page add entries and read totals.
+- The sheet's address is not in the code. The script finds its own sheet, so nothing in this repo points to it.
+- Nothing can read a student's row back out. The public stats return counts only.
+- Answers are checked against the real options, and a university only shows publicly once 3 students have named it.
+- Bots are filtered by a hidden trap field, a minimum time on the form, and a cap of 3 rows per email.
+- The lead tier (Hot / Warm / Cold) is worked out in the script, so it isn't visible in the page.
+- If you change an answer option in `index.html`, update `ALLOWED` in `Code.gs` too, or that answer won't be saved.

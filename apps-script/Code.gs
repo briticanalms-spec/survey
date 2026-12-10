@@ -6,6 +6,14 @@
  * Each student gets ONE row. It is created when they enter their details (Stage = Lead)
  * and updated with their answers and profile when they finish (Stage = Completed).
  * Personal data stays in the sheet; the public stats endpoint returns only aggregate counts.
+ *
+ * Security notes:
+ *  - The sheet itself is never shared. This script runs as you and only answers with totals.
+ *  - Nothing here can read a student's row back out: no names, emails or numbers are ever returned.
+ *  - Answers are checked against the real options, so nobody can inject their own text into the stats.
+ *  - Universities appear in the public stats only once MIN_PUBLIC_UNI students have named them.
+ *  - Bots are filtered with a hidden trap field, a minimum time on the form, and a cap per email.
+ *  - Lead tier is worked out here, not in the page, so students can't see or change it.
  */
 const SHEET_NAME = 'Responses';
 const QIDS = ['stage', 'experience', 'goal', 'evidence', 'blockers', 'workType', 'support', 'mustHave', 'duration', 'price', 'studentOffer'];
@@ -16,6 +24,11 @@ const HEADERS = [
   'Profile', 'Readiness', 'Lead tier', 'Invite code', 'Referred by', 'Duplicate email', 'Language', 'Timezone', 'User agent'
 ];
 const COL = name => HEADERS.indexOf(name);
+const MIN_PUBLIC_UNI = 3;      // hide a university from public stats until this many students name it
+const MAX_ROWS_PER_EMAIL = 3;  // stop one email filling the sheet with fake rows
+const MIN_FORM_MS = 3000;      // humans take longer than this to fill in the details form
+// Allowed answers, copied from QUESTIONS in index.html. Update both if you change an option.
+const ALLOWED = {"stage":["First or second-year student","Final-year student","Master's / postgraduate","Recent graduate (0–2 years)","Switching careers"],"experience":["None yet","Part-time jobs, but not in my field","One internship or placement","Two or more internships","I'm interning right now"],"goal":["Real experience for my CV","A chance to try a career before committing","Practical skills I don't get at university","Contacts and a strong reference","A route to a job offer","Work I can show in a portfolio"],"evidence":["Very easily, I have real evidence","Fairly easily","I'm not sure","Only with difficulty","I couldn't yet"],"blockers":["No replies to my applications","They all want experience already","I don't know where to look","Visa or location limits","Unpaid or too costly to relocate","Hard to fit around my studies","Not sure which field to choose","Nothing yet, I haven't tried"],"workType":["A live project for a real company","A case study or simulation","Shadowing people at work","My own project with guidance","Not sure yet"],"support":["A clear step-by-step procedure","A support team or mentor to ask","Freedom to work it out my own way","Examples of how others did it"],"mustHave":["Every piece of work graded","A portfolio link I can share with recruiters","Employers can verify my internship","A reference letter when I need one","Working on a real company's project","Flexibility around my studies"],"duration":["1 month, to test a role","2–3 months","3–6 months, to build a strong portfolio","Not sure yet"],"price":["Yes, that's fair","A little high","Too high for me","Not sure"],"studentOffer":["€134 a month for 3+ months works for me","€141 for one month works for me","Maybe, I'd need to know more","Still too much for me"]};
 
 function sheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -33,27 +46,80 @@ function sheet_() {
 function clean_(v) {
   if (Array.isArray(v)) v = v.join(' | ');
   v = String(v == null ? '' : v).slice(0, 500);
-  return /^[=+\-@]/.test(v) ? "'" + v : v;
+  return /^[=+\-@\t\r]/.test(v) ? "'" + v : v;
 }
 function json_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
 function norm_(u) { return String(u || '').trim().replace(/\s+/g, ' ').toLowerCase(); }
+const RE_EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i;
+
+// Keep only answers that match a real option.
+function answers_(a) {
+  const out = {};
+  QIDS.forEach(q => {
+    const ok = ALLOWED[q] || [];
+    const v = a && a[q];
+    if (Array.isArray(v)) out[q] = v.filter(x => ok.indexOf(x) >= 0).slice(0, 3);
+    else if (ok.indexOf(v) >= 0) out[q] = v;
+  });
+  return out;
+}
+
+// Internal lead score: Hot / Warm / Cold. Students never see it.
+function leadTier_(a, readiness) {
+  let lead = 0;
+  lead += ({ "Yes, that's fair": 4, 'A little high': 2, 'Not sure': 1 })[a.price] || 0;
+  lead += ({ '€134 a month for 3+ months works for me': 4, '€141 for one month works for me': 3, "Maybe, I'd need to know more": 1 })[a.studentOffer] || 0;
+  if (['2–3 months', '3–6 months, to build a strong portfolio'].indexOf(a.duration) >= 0) lead += 2;
+  if (a.workType === 'A live project for a real company') lead += 1;
+  if (Number(readiness) < 50) lead += 1;
+  return lead >= 6 ? 'Hot' : lead >= 3 ? 'Warm' : 'Cold';
+}
+
+// Basic checks a real submission always passes.
+function valid_(d) {
+  return d && /^[a-z0-9]{8,24}$/.test(String(d.id)) &&
+    String(d.name || '').trim().length >= 2 && String(d.name).length <= 100 &&
+    RE_EMAIL.test(String(d.email || '')) &&
+    /^\+?[\d\s\-()]{8,18}$/.test(String(d.whatsapp || '')) &&
+    /^[A-Z]{2}$/.test(String(d.country || '')) &&
+    String(d.university || '').trim().length >= 3 && String(d.university).length <= 120 &&
+    d.consent === true &&
+    (!d.uniEmail || RE_EMAIL.test(String(d.uniEmail)));
+}
+function publicStats_() {
+  const s = buildStats_();
+  delete s._uniCounts; delete s._refs;
+  return s;
+}
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    const d = JSON.parse(e.postData.contents);
-    if (!d.id || !d.name || !d.email || !d.whatsapp || !d.university || !d.country || !d.consent) {
-      return json_({ ok: false, error: 'Missing required fields' });
-    }
+    const body = e && e.postData && e.postData.contents || '';
+    if (body.length > 8000) return json_({ ok: false, error: 'Invalid request' });
+    const d = JSON.parse(body);
+    if (!valid_(d)) return json_({ ok: false, error: 'Invalid request' });
+    // Bot trap: hidden field filled in, or the form was filled in impossibly fast.
+    // Pretend it worked so the bot learns nothing, but save nothing.
+    if (d.hp || (d.stage !== 'completed' && Number(d.t) < MIN_FORM_MS)) return json_({ ok: true, stats: publicStats_() });
+
     const sh = sheet_();
     const last = sh.getLastRow();
     const data = last > 1 ? sh.getRange(2, 1, last - 1, HEADERS.length).getValues() : [];
     let rowIndex = data.findIndex(r => String(r[COL('ID')]) === String(d.id));
-    const dup = data.some(r => String(r[COL('Email')]).toLowerCase() === String(d.email).toLowerCase() && String(r[COL('ID')]) !== String(d.id));
-    const a = d.answers || {};
+    const email = String(d.email).toLowerCase();
+    const sameEmail = data.filter(r => String(r[COL('Email')]).toLowerCase() === email && String(r[COL('ID')]) !== String(d.id)).length;
+    if (rowIndex < 0 && sameEmail >= MAX_ROWS_PER_EMAIL) return json_({ ok: true, stats: publicStats_() });
+    const dup = sameEmail > 0;
+    const a = answers_(d.answers);
+    d.leadTier = d.stage === 'completed' ? leadTier_(a, d.readiness) : '';
+    d.readiness = Math.max(0, Math.min(100, Number(d.readiness) || 0)) || '';
+    if (!/^[A-Z0-9]{4,10}$/i.test(String(d.ref || ''))) d.ref = '';
+    if (!/^[A-Z0-9]{4,10}$/i.test(String(d.referredBy || ''))) d.referredBy = '';
+    if (d.linkedin && !/^(https?:\/\/)?([a-z]{2,3}\.)?linkedin\.com\//i.test(String(d.linkedin))) d.linkedin = '';
     const now = new Date();
 
     const row = HEADERS.map(() => '');
@@ -86,7 +152,8 @@ function doPost(e) {
     delete stats._uniCounts; delete stats._refs;
     return json_({ ok: true, stats });
   } catch (err) {
-    return json_({ ok: false, error: String(err) });
+    console.error(err);
+    return json_({ ok: false, error: 'Something went wrong' });
   } finally {
     lock.releaseLock();
   }
@@ -96,9 +163,7 @@ function doGet(e) {
   const cache = CacheService.getScriptCache();
   let out = cache.get('stats');
   if (!out) {
-    const s = buildStats_();
-    delete s._uniCounts; delete s._refs;
-    out = JSON.stringify(s);
+    out = JSON.stringify(publicStats_());
     cache.put('stats', out, 60); // refresh at most every 60s
   }
   return ContentService.createTextOutput(out).setMimeType(ContentService.MimeType.JSON);
@@ -120,13 +185,15 @@ function buildStats_() {
       const em = String(r[COL('College email')] || '');
       if (em.indexOf('@') > 0 && !uniDom[key]) uniDom[key] = em.split('@')[1].toLowerCase().replace(/^(student|students|mail|stu|live|my)\./, '');
     }
-    QIDS.forEach((q, i) => String(r[13 + i] || '').split(' | ').filter(String)
+    QIDS.forEach((q, i) => String(r[13 + i] || '').split(' | ')
+      .filter(v => (ALLOWED[q] || []).indexOf(v) >= 0)
       .forEach(v => answers[q][v] = (answers[q][v] || 0) + 1));
     const rb = String(r[COL('Referred by')] || '').toUpperCase();
     if (rb) refs[rb] = (refs[rb] || 0) + 1;
   });
   const byUni = {}, uniDomains = {};
-  Object.keys(uniCounts).sort((a, b) => uniCounts[b] - uniCounts[a]).slice(0, 50).forEach(k => {
+  Object.keys(uniCounts).filter(k => uniCounts[k] >= MIN_PUBLIC_UNI)
+    .sort((a, b) => uniCounts[b] - uniCounts[a]).slice(0, 50).forEach(k => {
     byUni[uniLabel[k]] = uniCounts[k];
     if (uniDom[k]) uniDomains[uniLabel[k]] = uniDom[k];
   });

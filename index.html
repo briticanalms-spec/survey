@@ -18,6 +18,7 @@
   }
   *{box-sizing:border-box;margin:0;padding:0}
   [hidden]{display:none!important}
+  .hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0}
   html,body{min-height:100%}
   body{font-family:"Segoe UI",ui-sans-serif,system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
     background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.45;overflow-x:hidden}
@@ -361,6 +362,7 @@
       <p class="qsub">We group the survey results by university and country. Your details are never shown publicly.</p>
       <form id="detailsForm" novalidate>
         <label>Full name <input name="name" autocomplete="name"></label>
+        <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
         <label>Email <input name="email" type="email" autocomplete="email"></label>
         <label>WhatsApp number <input name="whatsapp" type="tel" autocomplete="tel" placeholder="+44 7700 900123"></label>
         <div class="row">
@@ -587,15 +589,8 @@ function buildProfile(a, d){
   if ((a.mustHave||[]).includes('A portfolio link I can share with recruiters')) needs.push('One shareable link that shows every project you completed');
   if (needs.length < 3) needs.push('A live company brief so your first experience is real, not simulated');
   if (needs.length < 3) needs.push('Feedback and marks on each piece of work, so you know you\'re improving');
-  // internal lead score for the sheet (not shown to the student)
-  let lead = 0;
-  lead += {'Yes, that\'s fair':4,'A little high':2,'Not sure':1}[a.price] || 0;
-  lead += {'€134 a month for 3+ months works for me':4,'€141 for one month works for me':3,'Maybe, I\'d need to know more':1}[a.studentOffer] || 0;
-  if (['2–3 months','3–6 months, to build a strong portfolio'].includes(a.duration)) lead += 2;
-  if (a.workType==='A live project for a real company') lead += 1;
-  if (score < 50) lead += 1;
-  return { ico, name, desc, score, needs: needs.slice(0,4), field,
-    leadTier: lead>=6?'Hot':lead>=3?'Warm':'Cold' };
+  // the internal lead tier is worked out by the Google Sheets script, not here
+  return { ico, name, desc, score, needs: needs.slice(0,4), field };
 }
 
 /* =====================================================================
@@ -609,7 +604,8 @@ const referredBy = (params.get('ref')||'').slice(0,16);
 const store = { get(k){ try { return localStorage.getItem(k); } catch { return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch {} } };
 const myRef = (store.get('brt_ref') || Math.random().toString(36).slice(2,8)).toUpperCase();
 store.set('brt_ref', myRef);
-const respId = store.get('brt_id') || (Date.now().toString(36) + Math.random().toString(36).slice(2,8));
+// hard-to-guess ID, so nobody can overwrite another student's row
+const respId = store.get('brt_id') || Array.from(crypto.getRandomValues(new Uint8Array(12)), b => (b % 36).toString(36)).join('');
 store.set('brt_id', respId);
 const isDemo = !CONFIG.SCRIPT_URL;
 if (isDemo) $('#demoBanner').hidden = false;
@@ -753,7 +749,8 @@ function renderLanding(s){
 renderCompanies();
 setTimeout(()=>$('#prevMeter').style.width='64%', 300);
 getStats().then(renderLanding).catch(()=>{ $('#liveTxt').textContent='Live'; });
-document.querySelectorAll('.startBtn').forEach(b=>b.onclick = () => show('s-details'));
+let formOpened = Date.now(), formMs = 0;
+document.querySelectorAll('.startBtn').forEach(b=>b.onclick = () => { formOpened = Date.now(); show('s-details'); });
 $('#backHome').onclick = () => show('s-welcome');
 
 /* =====================================================================
@@ -779,13 +776,15 @@ $('#detailsForm').onsubmit = e => {
   if (!fd.consent){ $('#formErr').textContent = 'Please tick the consent box so we can send your profile.'; return; }
   $('#formErr').textContent = '';
   details = { ...fd, consent:true, university: fd.university.trim().replace(/\s+/g,' ') };
+  formMs = Date.now() - formOpened;
   // learn this university's emblem from the college email domain
   if (fd.uniEmail) { const dom = fd.uniEmail.split('@')[1].toLowerCase().replace(/^(student|students|mail|stu|live|my)\./,''); if (!uniDomains[details.university]) uniDomains[details.university] = dom; }
   post(basePayload('lead')).catch(()=>{});   // save the lead now, even if they stop halfway
   idx = 0; renderQ(); show('s-q');
 };
 function basePayload(stage){
-  return { id: respId, stage, ...details, answers: { ...answers },
+  const { website, ...d } = details;
+  return { id: respId, stage, ...d, hp: website || '', t: formMs, answers: { ...answers },
     ref: myRef, referredBy, userAgent: navigator.userAgent.slice(0,180),
     lang: navigator.language, tz: Intl.DateTimeFormat().resolvedOptions().timeZone };
 }
@@ -879,7 +878,7 @@ document.addEventListener('keydown', e=>{
 async function finish(){
   show('s-loading');
   const prof = buildProfile(answers, details);
-  const payload = { ...basePayload('completed'), profile: prof.name, readiness: prof.score, leadTier: prof.leadTier };
+  const payload = { ...basePayload('completed'), profile: prof.name, readiness: prof.score };
   let s;
   try { s = await post(payload); }
   catch { try { s = await getStats(); } catch { s = STATS || DEMO; } }
@@ -948,7 +947,7 @@ function renderWow(s, prof){
 /* =====================================================================
    HELPERS
    ===================================================================== */
-function esc(t){ return String(t).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function esc(t){ return String(t).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),1800); }
 function confetti(){
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
