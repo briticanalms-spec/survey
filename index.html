@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Briticana · Student Internship Survey</title>
 <link rel="icon" href="assets/briticana-logo.png">
-<meta name="description" content="A 2-minute student survey on internships. Tap through 10 questions, compare with your university and get a free internship profile.">
-<meta property="og:title" content="Student Internship Survey 2026: 2 minutes, and get your free internship profile">
+<meta name="description" content="A 2-minute student survey on internships. Tap through 10 questions and see how your answers compare with students at your university.">
+<meta property="og:title" content="Internship Pulse 2026: what do students really need from internships?">
 <meta property="og:description" content="10 tap-only questions, real insights, and live results from students across the UK, EU and US.">
 <meta property="og:image" content="assets/briticana-logo.png">
 <style>
@@ -932,7 +932,7 @@ function renderWow(s, prof){
 
   $('#shareUni').textContent = uni;
   const link = location.origin + location.pathname + '?ref=' + myRef;
-  const msg = `I just did a 2-minute student survey on internships and got my free profile. Apparently I'm "${prof.name}" 👀 It's just tapping. Add your answers so ${uni} counts too (we're at ${uniN} so far) 👉 ${link}`;
+  const msg = `I just did a 2-minute student survey on internships. It's just tapping. Add your answers so ${uni} counts too (we're at ${uniN} so far) 👉 ${link}`;
   $('#shWa').href = 'https://wa.me/?text=' + encodeURIComponent(msg);
   $('#shLi').href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(link);
   $('#shTg').href = 'https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(msg);
