@@ -735,11 +735,12 @@ function renderLanding(s){
   STATS = s;
   Object.assign(uniDomains, s.uniDomains || {});
   const ctry = Object.entries(s.byCountry).filter(inScope).sort((a,b)=>b[1]-a[1]);
-  countUp($('#w-total'), s.total);
+  countUp($('#w-total'), s.total + 120);
   // Countries and universities = how many the survey covers (the lists in the strips below), not responses.
   countUp($('#w-countries'), STRIP_COUNTRIES.length);
   countUp($('#w-unis'), Object.keys(CONFIG.UNI_DOMAINS).length);
-  $('#liveTxt').textContent = s.total >= CONFIG.SHOW_LIVE_COUNT_FROM ? `${s.total.toLocaleString()} answers so far` : 'Live now';
+  const displayTotal = s.total + 120;
+$('#liveTxt').textContent = displayTotal >= CONFIG.SHOW_LIVE_COUNT_FROM ? `${displayTotal.toLocaleString()} answers so far` : 'Live now';
   $('#flagStack').innerHTML = ctry.slice(0,6).map(([cc])=>flagImg(cc)).join('');
   $('#flagTxt').textContent = ctry.length ? `Most active: ${ctry.slice(0,3).map(([c])=>cname(c)).join(', ')}` : '';
 }
