@@ -334,11 +334,11 @@
       <div class="marquee" style="--dur:55s"><div class="track" id="coTrack"></div></div>
     </div>
     <div class="band">
-      <div class="band-h"><h3>Students from these universities</h3><span id="uniCountTxt"></span></div>
+      <div class="band-h"><h3>For students at universities like these</h3><span id="uniCountTxt"></span></div>
       <div class="marquee rev" style="--dur:65s"><div class="track" id="uniTrack"></div></div>
     </div>
     <div class="band">
-      <div class="band-h"><h3>Countries taking part</h3><span id="ctryCountTxt"></span></div>
+      <div class="band-h"><h3>Open to students across the UK and EU</h3><span id="ctryCountTxt"></span></div>
       <div class="marquee" style="--dur:45s"><div class="track" id="ctryTrack"></div></div>
     </div>
 
@@ -740,13 +740,18 @@ function renderLanding(s){
   $('#liveTxt').textContent = `${s.total.toLocaleString()} student${s.total===1?"":"s"}`;
   $('#flagStack').innerHTML = ctry.slice(0,6).map(([cc])=>flagImg(cc)).join('');
   $('#flagTxt').textContent = ctry.length ? `Most active: ${ctry.slice(0,3).map(([c])=>cname(c)).join(', ')}` : '';
-  fillTrack($('#ctryTrack'), ctry.map(([cc,n])=>`<div class="ctry">${flagImg(cc)}<div><b>${cname(cc)}</b><small><strong>${n.toLocaleString()}</strong> students</small></div></div>`));
-  $('#ctryCountTxt').innerHTML = `<b>${ctry.length}</b> countries`;
-  const unis = Object.entries(s.byUni).sort((a,b)=>b[1]-a[1]).slice(0,24);
-  fillTrack($('#uniTrack'), unis.map(([u,n])=>`<div class="uni gray">${emblem(u)}<div><b>${esc(u)}</b><small>${n} students</small></div></div>`));
-  $('#uniCountTxt').innerHTML = `<b>${s.uniCount.toLocaleString()}</b> universities`;
+}
+// University and country strips: names only, no counts. They list who the survey is for,
+// so they show straight away and don't depend on how many responses are in.
+function renderStrips(){
+  const focus = ['GB','IE','DE','FI','SE'];
+  const ctry = focus.concat(EU.filter(c=>!focus.includes(c)).sort((a,b)=>cname(a).localeCompare(cname(b))));
+  fillTrack($('#ctryTrack'), ctry.map(cc=>`<div class="ctry">${flagImg(cc)}<div><b>${cname(cc)}</b></div></div>`));
+  fillTrack($('#uniTrack'), Object.keys(CONFIG.UNI_DOMAINS).map(u=>`<div class="uni gray">${emblem(u)}<div><b>${esc(u)}</b></div></div>`));
+  $('#ctryCountTxt').textContent = ''; $('#uniCountTxt').textContent = '';
 }
 renderCompanies();
+renderStrips();
 setTimeout(()=>$('#prevMeter').style.width='64%', 300);
 getStats().then(renderLanding).catch(()=>{ $('#liveTxt').textContent='Live'; });
 let formOpened = Date.now(), formMs = 0;
