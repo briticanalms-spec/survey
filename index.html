@@ -315,7 +315,7 @@
       <div class="panel">
         <h4>Internship Pulse 2026</h4>
         <div class="stats">
-          <div class="stat"><b id="w-total">–</b><span>Briticana students</span></div>
+          <div class="stat"><b id="w-total">–</b><span>Students answered</span></div>
           <div class="stat"><b id="w-countries">–</b><span>Countries covered</span></div>
           <div class="stat"><b id="w-unis">–</b><span>Universities covered</span></div>
         </div>
@@ -450,7 +450,6 @@
    ===================================================================== */
 const CONFIG = {
   // Paste the Web App URL from Google Apps Script (Deploy → Web app). Leave empty for demo mode.
-  BRITICANA_STUDENTS: '300+',   // real number of students onboarded at Briticana (shown in the top box)
   SHOW_LIVE_COUNT_FROM: 100,     // the top-right pill shows the live survey count once it reaches this
   SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbx4uaCLIromGc8nTlsvphlFV4PA3sBIp06JhZRmTgr0D__sFtd82j5mrtHj2fmnsAcqkw/exec',
   PRIVACY_URL: 'privacy.html',          // your privacy notice link
@@ -736,7 +735,7 @@ function renderLanding(s){
   STATS = s;
   Object.assign(uniDomains, s.uniDomains || {});
   const ctry = Object.entries(s.byCountry).filter(inScope).sort((a,b)=>b[1]-a[1]);
-  $('#w-total').textContent = CONFIG.BRITICANA_STUDENTS;
+  countUp($('#w-total'), s.total);
   // Countries and universities = how many the survey covers (the lists in the strips below), not responses.
   countUp($('#w-countries'), STRIP_COUNTRIES.length);
   countUp($('#w-unis'), Object.keys(CONFIG.UNI_DOMAINS).length);
