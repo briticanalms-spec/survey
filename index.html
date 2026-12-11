@@ -922,7 +922,7 @@ function renderWow(s, prof){
   $('#pNeeds').innerHTML = prof.needs.map(n=>`<li>${esc(n)}</li>`).join('');
   $('#thanksLine').textContent = `Thanks for taking part, ${first}.`;
 
-  const uniSorted = Object.entries(s.byUni).sort((x,y)=>y[1]-x[1]);
+  const uniSorted = Object.entries(s.byUni).filter(e=>e[1]>0).sort((x,y)=>y[1]-x[1]);
   const uniPos = uniSorted.findIndex(([k])=>k.toLowerCase()===uni.toLowerCase())+1;
   const uniN = you.uniRank || (s.byUni[uni]||1);
   $('#uniLine').innerHTML = `<div style="display:flex;gap:12px;align-items:center">${emblem(uni)}<div>` + (uniN<=1
@@ -935,9 +935,26 @@ function renderWow(s, prof){
     ? `<b class="o">${Math.round(bl[myB]/s.total*100)}%</b> of students also said “${esc(myB.toLowerCase())}”. ${gl[a.goal]?`And <b class="o">${Math.round(gl[a.goal]/s.total*100)}%</b> share your main goal.`:''}`
     : `Your answers are now part of the picture for <b class="o">${s.total.toLocaleString()}</b> students.`;
 
-  const top = uniSorted.slice(0,6); if (uniPos>6) top.push(uniSorted[uniPos-1]);
-  bars($('#uniBars'), top, uniSorted[uniPos-1]?.[0], u=>`${emblem(u)}<span>${esc(u)}</span>`);
-  bars($('#countryBars'), Object.entries(s.byCountry).filter(inScope).sort((x,y)=>y[1]-x[1]).slice(0,8), details.country, cc=>`${flagImg(cc)}<span>${cname(cc)}</span>`);
+  // Leaderboards: every listed university / country with its real count (0 included),
+  // plus the student's own, which always counts them.
+  const LB = 10;
+  const sameName = (a,b) => a.toLowerCase().trim() === b.toLowerCase().trim();
+  const uniBoard = Object.keys(CONFIG.UNI_DOMAINS).map(u=>[u, 0]);
+  Object.entries(s.byUni||{}).forEach(([u,n])=>{ const row = uniBoard.find(r=>sameName(r[0],u)); if (row) row[1] = n; else uniBoard.push([u,n]); });
+  let myUni = uniBoard.find(r=>sameName(r[0],uni));
+  if (!myUni) { myUni = [uni, 0]; uniBoard.push(myUni); }
+  myUni[1] = Math.max(myUni[1], uniN, 1);
+  uniBoard.sort((x,y)=> y[1]-x[1] || (x===myUni?-1:y===myUni?1:0));
+  const uniTop = uniBoard.slice(0,LB); if (!uniTop.includes(myUni)) uniTop.push(myUni);
+  bars($('#uniBars'), uniTop, myUni[0], u=>`${emblem(u)}<span>${esc(u)}</span>`);
+
+  const ctryBoard = STRIP_COUNTRIES.map(cc=>[cc, (s.byCountry||{})[cc]||0]);
+  let myC = ctryBoard.find(r=>r[0]===details.country);
+  if (!myC) { myC = [details.country, (s.byCountry||{})[details.country]||0]; ctryBoard.push(myC); }
+  myC[1] = Math.max(myC[1], 1);
+  ctryBoard.sort((x,y)=> y[1]-x[1] || (x===myC?-1:y===myC?1:0));
+  const cTop = ctryBoard.slice(0,LB); if (!cTop.includes(myC)) cTop.push(myC);
+  bars($('#countryBars'), cTop, myC[0], cc=>`${flagImg(cc)}<span>${cname(cc)}</span>`);
 
   $('#shareUni').textContent = uni;
   const link = location.origin + location.pathname + '?ref=' + myRef;

@@ -27,7 +27,9 @@ const HEADERS = [
   'Profile', 'Readiness', 'Lead tier', 'Invite code', 'Referred by', 'Duplicate email', 'Language', 'Timezone', 'User agent'
 ];
 const COL = name => HEADERS.indexOf(name);
-const MIN_PUBLIC_UNI = 3;      // hide a university from public stats until this many students name it
+const MIN_PUBLIC_UNI = 3;      // a university NOT in KNOWN_UNIS shows publicly only once this many students name it
+// Universities listed on the survey page (UNI_DOMAINS in index.html). These always show their real count, even 0 or 1.
+const KNOWN_UNIS = ["University of Manchester","University College London","King's College London","University of Leeds","University of Birmingham","Coventry University","University of Hertfordshire","Ulster University","University of Glasgow","University of Edinburgh","University of Bristol","University of Nottingham","University of Greenwich","Middlesex University","University of East London","Trinity College Dublin","University College Dublin","Dublin City University","University of Galway","University College Cork","University of Limerick","Maynooth University","TU Dublin","Technical University of Munich","LMU Munich","Heidelberg University","Humboldt University of Berlin","Free University of Berlin","TU Berlin","RWTH Aachen University","Karlsruhe Institute of Technology","University of Hamburg","University of Helsinki","Aalto University","Tampere University","University of Turku","University of Oulu","Lund University","Uppsala University","Stockholm University","Chalmers University of Technology"];
 const MAX_ROWS_PER_EMAIL = 3;  // stop one email filling the sheet with fake rows
 const MIN_FORM_MS = 3000;      // humans take longer than this to fill in the details form
 // Allowed answers, copied from QUESTIONS in index.html. Update both if you change an option.
@@ -195,13 +197,16 @@ function buildStats_() {
     if (rb) refs[rb] = (refs[rb] || 0) + 1;
   });
   const byUni = {}, uniDomains = {};
-  Object.keys(uniCounts).filter(k => uniCounts[k] >= MIN_PUBLIC_UNI)
-    .sort((a, b) => uniCounts[b] - uniCounts[a]).slice(0, 50).forEach(k => {
+  const known = {};
+  KNOWN_UNIS.forEach(u => { known[norm_(u)] = u; });
+  Object.keys(known).forEach(k => { if (!uniCounts[k]) uniCounts[k] = 0; uniLabel[k] = known[k]; });
+  Object.keys(uniCounts).filter(k => known[k] || uniCounts[k] >= MIN_PUBLIC_UNI)
+    .sort((a, b) => uniCounts[b] - uniCounts[a]).slice(0, 80).forEach(k => {
     byUni[uniLabel[k]] = uniCounts[k];
     if (uniDom[k]) uniDomains[uniLabel[k]] = uniDom[k];
   });
   return {
-    total: rows.length, byCountry, byUni, uniDomains, uniCount: Object.keys(uniCounts).length,
+    total: rows.length, byCountry, byUni, uniDomains, uniCount: Object.keys(uniCounts).filter(k => uniCounts[k] > 0).length,
     answers, _uniCounts: uniCounts, _refs: refs
   };
 }
