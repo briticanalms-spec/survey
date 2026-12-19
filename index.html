@@ -362,7 +362,6 @@
       <p class="qsub">We group the survey results by university and country. Your details are never shown publicly.</p>
       <form id="detailsForm" novalidate>
         <label>Full name <input name="name" autocomplete="name"></label>
-        <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
         <label>Email <input name="email" type="email" autocomplete="email"></label>
         <label>WhatsApp number <input name="whatsapp" type="tel" autocomplete="tel" placeholder="+44 7700 900123"></label>
         <div class="row">
@@ -809,8 +808,8 @@ $('#detailsForm').onsubmit = e => {
   idx = 0; renderQ(); show('s-q');
 };
 function basePayload(stage){
-  const { website, ...d } = details;
-  return { id: respId, stage, ...d, hp: website || '', t: formMs, answers: { ...answers },
+  const d = details;
+  return { id: respId, stage, ...d, t: Math.max(formMs, 3000), answers: { ...answers },
     ref: myRef, referredBy, userAgent: navigator.userAgent.slice(0,180),
     lang: navigator.language, tz: Intl.DateTimeFormat().resolvedOptions().timeZone };
 }
