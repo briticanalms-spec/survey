@@ -367,7 +367,7 @@
         <label>WhatsApp number <input name="whatsapp" type="tel" autocomplete="tel" placeholder="+44 7700 900123"></label>
         <div class="row">
           <label>Country <select name="country" id="countrySel"><option value="">Select…</option></select></label>
-          <label>University / college <input name="university" list="uniList" autocomplete="organization" placeholder="Start typing…"></label>
+          <label>University / college <input name="university" list="uniList" autocomplete="organization" placeholder="Pick one, or type yours"> <span class="opt-l">Not in the list? Type the full name.</span></label>
         </div>
         <datalist id="uniList"></datalist>
         <label>College email <span class="opt-l">(optional; confirms you're a student)</span>
@@ -376,6 +376,7 @@
           <input name="linkedin" type="url" placeholder="linkedin.com/in/yourname"></label>
         <label>Internship field you're looking for
           <div class="chips" id="domainChips"></div></label>
+        <input id="domainOther" maxlength="80" placeholder="Type your internship field" aria-label="Your internship field" hidden>
         <label class="consent"><input type="checkbox" name="consent">
           <span>I agree Briticana may store my answers and contact me by email or WhatsApp about internships. <a href="#" class="privacyLink">Privacy notice</a></span></label>
         <div class="err" id="formErr"></div>
@@ -559,6 +560,7 @@ const QUESTIONS = [
 ];
 const visible = () => QUESTIONS.filter(q => !q.showIf || q.showIf(answers));
 const optText = o => Array.isArray(o) ? o[1] : o;
+const OWN = 'Other: ';
 const optEmoji = o => Array.isArray(o) ? o[0] : '';
 
 /* =====================================================================
@@ -606,8 +608,14 @@ const store = { get(k){ try { return localStorage.getItem(k); } catch { return n
 const myRef = (store.get('brt_ref') || Math.random().toString(36).slice(2,8)).toUpperCase();
 store.set('brt_ref', myRef);
 // hard-to-guess ID, so nobody can overwrite another student's row
-const respId = store.get('brt_id') || Array.from(crypto.getRandomValues(new Uint8Array(12)), b => (b % 36).toString(36)).join('');
-store.set('brt_id', respId);
+// One ID for each entry. The same ID is kept only while the same email has not finished yet.
+let respId = '';
+const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => (b % 36).toString(36)).join('');
+function useId(email){
+  const em = email.trim().toLowerCase();
+  if (store.get('brt_email') !== em || !store.get('brt_open')){ respId = newId(); store.set('brt_email', em); store.set('brt_open', respId); }
+  else respId = store.get('brt_open');
+}
 const isDemo = !CONFIG.SCRIPT_URL;
 if (isDemo) $('#demoBanner').hidden = false;
 document.querySelectorAll('.privacyLink').forEach(a=>a.href = CONFIG.PRIVACY_URL);
@@ -633,16 +641,23 @@ const flagImg = cc => `<img alt="${cname(cc)} flag" loading="lazy" src="https://
   add('GB','United Kingdom'); add('US','United States'); add('IE','Ireland');
   add('','── European Union ──',true);
   EU.filter(c=>c!=='IE').sort((a,b)=>cname(a).localeCompare(cname(b))).forEach(c=>add(c,cname(c)));
+  add('','── Other countries ──',true);
+  const AZ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  [...AZ].flatMap(a=>[...AZ].map(b=>a+b))
+    .filter(c=>!CODES.includes(c) && !/^(A[AC]|C[PQ]|D[GY]|E[AUZ]|FX|IC|SU|TA|UK|UN|X.|Z[RZ]|Q.|AN|BU|CS|DD|NT|TP|YD|YU)$/.test(c) && cname(c)!==c)
+    .sort((a,b)=>cname(a).localeCompare(cname(b))).forEach(c=>add(c,cname(c)));
   const guess = ((navigator.language||'').split('-')[1]||'').toUpperCase();
   if (CODES.includes(guess)) sel.value = guess;
 })();
 Object.keys(CONFIG.UNI_DOMAINS).forEach(u=>{ const o=document.createElement('option'); o.value=u; $('#uniList').appendChild(o); });
-$('#domainChips').innerHTML = CONFIG.DOMAINS.map(d=>`<button type="button" class="chip" data-v="${d}">${d}</button>`).join('');
+$('#domainChips').innerHTML = CONFIG.DOMAINS.concat('Other').map(d=>`<button type="button" class="chip" data-v="${d}">${d}</button>`).join('');
 $('#domainChips').onclick = e => {
   const b = e.target.closest('.chip'); if (!b) return;
   $('#domainChips').querySelectorAll('.chip').forEach(c=>c.classList.toggle('sel', c===b));
   $('#domainChips').dataset.value = b.dataset.v;
   $('#domainChips').classList.remove('bad');
+  $('#domainOther').hidden = b.dataset.v !== 'Other';
+  if (b.dataset.v === 'Other') $('#domainOther').focus();
 };
 
 /* =====================================================================
@@ -770,12 +785,13 @@ $('#detailsForm').onsubmit = e => {
   e.preventDefault();
   const f = e.target, fd = Object.fromEntries(new FormData(f));
   fd.domain = $('#domainChips').dataset.value || '';
+  if (fd.domain === 'Other') fd.domain = $('#domainOther').value.trim();
   f.querySelectorAll('.bad').forEach(i=>i.classList.remove('bad'));
   const bad = [];
   if ((fd.name||'').trim().length<2) bad.push(f.elements.name);
   if (!reEmail.test(fd.email||'')) bad.push(f.elements.email);
   if (!/^\+?[\d\s\-()]{8,18}$/.test(fd.whatsapp||'')) bad.push(f.elements.whatsapp);
-  if (!CODES.includes(fd.country)) bad.push(f.elements.country);
+  if (!/^[A-Z]{2}$/.test(fd.country||'')) bad.push(f.elements.country);
   if ((fd.university||'').trim().length<3) bad.push(f.elements.university);
   if (fd.uniEmail && !reEmail.test(fd.uniEmail)) bad.push(f.elements.uniEmail);
   if (fd.linkedin && !/linkedin\.com\//i.test(fd.linkedin)) bad.push(f.elements.linkedin);
@@ -788,6 +804,7 @@ $('#detailsForm').onsubmit = e => {
   formMs = Date.now() - formOpened;
   // learn this university's emblem from the college email domain
   if (fd.uniEmail) { const dom = fd.uniEmail.split('@')[1].toLowerCase().replace(/^(student|students|mail|stu|live|my)\./,''); if (!uniDomains[details.university]) uniDomains[details.university] = dom; }
+  useId(details.email);
   post(basePayload('lead')).catch(()=>{});   // save the lead now, even if they stop halfway
   idx = 0; renderQ(); show('s-q');
 };
@@ -817,10 +834,21 @@ function renderQ(){
     const t = optText(o), sel = multi ? cur.includes(t) : cur===t;
     return `<button class="opt ${multi?'multi':''} ${sel?'sel':''}" data-v="${esc(t)}"><span class="k">${multi ? (sel?'✓':'') : i+1}</span><span class="em">${optEmoji(o)}</span><span>${esc(t)}</span></button>`;
   }).join('');
+  // anything not listed can be typed
+  const own = [].concat(cur||[]).find(v=>String(v).startsWith(OWN));
+  $('#qOpts').insertAdjacentHTML('beforeend', `<div style="display:flex;gap:8px"><input id="ownText" maxlength="150" placeholder="Something else? Type it here" aria-label="Something else" value="${esc(own ? own.slice(OWN.length) : '')}"><button type="button" class="opt ${own?'sel':''}" id="ownBtn">${own && multi ? 'Update' : 'Add'}</button></div>`);
   $('#nextBtn').hidden = !multi;
   $('#qHint').textContent = multi ? '' : 'Tap an answer. Number keys work too';
   updateMulti(q);
-  $('#qOpts').querySelectorAll('.opt').forEach(b=> b.onclick = () => pick(q, b.dataset.v));
+  $('#qOpts').querySelectorAll('.opt[data-v]').forEach(b=> b.onclick = () => pick(q, b.dataset.v));
+  const addOwn = () => {
+    const text = $('#ownText').value.trim().replace(/\s+/g,' ');
+    if (!text) { $('#ownText').focus(); return; }
+    if (q.type==='multi' && own) answers[q.id] = answers[q.id].filter(x=>x!==own);
+    pick(q, OWN + text);
+  };
+  $('#ownBtn').onclick = addOwn;
+  $('#ownText').onkeydown = e => { if (e.key==='Enter'){ e.preventDefault(); e.stopPropagation(); addOwn(); } };
   renderInsight(q);
 }
 // Bold quote in the side panel (above the question on mobile), explanation as a note under the answers
@@ -849,7 +877,7 @@ function updateMulti(q){
   const cur = answers[q.id]||[];
   $('#nextBtn').disabled = cur.length===0;
   $('#nextBtn').textContent = cur.length ? `Continue (${cur.length} selected)` : 'Select at least one';
-  if (q.max) $('#qOpts').querySelectorAll('.opt').forEach(b=> b.classList.toggle('dim', cur.length>=q.max && !cur.includes(b.dataset.v)));
+  if (q.max) $('#qOpts').querySelectorAll('.opt[data-v]').forEach(b=> b.classList.toggle('dim', cur.length>=q.max && !cur.includes(b.dataset.v)));
 }
 function pick(q, v){
   if (q.type==='single'){
@@ -890,7 +918,12 @@ async function finish(){
   const payload = { ...basePayload('completed'), profile: prof.name, readiness: prof.score };
   let s;
   try { s = await post(payload); }
-  catch { try { s = await getStats(); } catch { s = STATS || DEMO; } }
+  catch {
+    // never show the finish screen for an entry that was not saved
+    if (confirm('Your answers are not saved yet. Check your internet, then press OK to try again.')) return finish();
+    show('s-q'); return;
+  }
+  store.set('brt_open', '');   // finished: the next entry gets its own row
   await new Promise(r=>setTimeout(r,500));
   renderWow(s || STATS || DEMO, prof);
 }
@@ -918,7 +951,7 @@ function renderWow(s, prof){
     ['Type of work', a.workType==='Not sure yet' ? 'Live project to start' : a.workType],
     ['Length', a.duration==='Not sure yet' ? 'Start with 1 month' : a.duration],
     ['Must-haves', (a.mustHave||[]).join(' + ') || 'Graded work + portfolio']
-  ].map(([k,v])=>`<div><small>${k}</small><b>${esc(v)}</b></div>`).join('');
+  ].map(([k,v])=>`<div><small>${k}</small><b>${esc(String(v).replace(/Other: /g,''))}</b></div>`).join('');
   $('#pNeeds').innerHTML = prof.needs.map(n=>`<li>${esc(n)}</li>`).join('');
   $('#thanksLine').textContent = `Thanks for taking part, ${first}.`;
 
