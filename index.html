@@ -213,7 +213,8 @@
   input,select{font:inherit;font-size:16px;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);width:100%}
   input:focus,select:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 4px rgba(11,31,71,.08)}
   .bad{border-color:var(--red)!important}
-  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  .row input,.row select{height:50px}
   .chips{display:flex;flex-wrap:wrap;gap:8px;padding:2px;border-radius:12px;border:1.5px solid transparent}
   .chip{font-size:14px;padding:9px 13px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:500;transition:all .15s}
   .chip:hover{border-color:#b8c4dc}
